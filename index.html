@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StudyPilot · 学业 DDL 管家</title>
+<style>
+  :root{ --ink:#141827; --muted:#6b7280; --line:#e7e9f2; --brand:#4f46e5; --brand2:#7c3aed; }
+  *{box-sizing:border-box}
+  body{
+    margin:0; min-height:100vh; padding:56px 24px;
+    font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif; color:var(--ink);
+    background:
+      radial-gradient(900px 420px at 88% -8%, #e9e6ff 0%, rgba(233,230,255,0) 62%),
+      radial-gradient(800px 360px at -10% 0%, #e4f1ff 0%, rgba(228,241,255,0) 55%),
+      #f5f6fb;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .wrap{width:100%; max-width:860px}
+  .kicker{font-size:12px; letter-spacing:.3em; color:#8a90a6; text-transform:uppercase}
+  h1{font-size:40px; margin:14px 0 6px; letter-spacing:.01em}
+  h1 span{color:var(--brand)}
+  p.lead{font-size:16px; line-height:1.85; color:#4b5163; margin:0 0 30px; max-width:640px}
+  .cards{display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:16px}
+  a.card{
+    display:block; text-decoration:none; color:inherit; background:#fff;
+    border:1px solid var(--line); border-radius:16px; padding:20px 22px;
+    box-shadow:0 1px 2px rgba(20,24,39,.04), 0 8px 24px rgba(20,24,39,.06);
+    transition:transform .18s ease, box-shadow .18s ease;
+  }
+  a.card:hover{transform:translateY(-3px); box-shadow:0 10px 30px rgba(79,70,229,.16)}
+  .card .t{font-size:16px; font-weight:700; display:flex; align-items:center; gap:8px}
+  .card .t i{width:8px;height:8px;border-radius:3px;background:linear-gradient(135deg,var(--brand),var(--brand2));display:inline-block}
+  .card .d{font-size:13px; color:var(--muted); margin-top:8px; line-height:1.7}
+  footer{margin-top:34px; font-size:12.5px; color:#9aa0b0; line-height:1.9}
+  footer a{color:var(--brand); text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kicker">人工智能导论 · 课程实践</div>
+  <h1>学业 DDL 管家 <span>StudyPilot</span></h1>
+  <p class="lead">把课程表、作业截止与复习任务压进同一条时间线，让「今晚先做什么」不再靠临场回忆与焦虑决定。零后端、零依赖、本地优先的排程原型。</p>
+
+  <div class="cards">
+    <a class="card" href="app/">
+      <div class="t"><i></i>原型 Demo</div>
+      <div class="d">四个视图 + 自动排程，打开即用（含示例数据）</div>
+    </a>
+    <a class="card" href="slides/">
+      <div class="t"><i></i>汇报幻灯片</div>
+      <div class="d">11 页 HTML 幻灯片，方向键 / 空格翻页</div>
+    </a>
+    <a class="card" href="report/report.pdf">
+      <div class="t"><i></i>项目报告</div>
+      <div class="d">六章 18 页 PDF：意图识别 → 需求 → 方案 → 实现 → 复盘 → 体会</div>
+    </a>
+    <a class="card" href="README.md">
+      <div class="t"><i></i>README</div>
+      <div class="d">运行方式、排程算法说明、迭代记录</div>
+    </a>
+  </div>
+
+  <footer>
+    计科 2609 · 李昊阳 · 2601801723 &nbsp;|&nbsp;
+    <a href="https://github.com/clbcbd/studypilot">GitHub 仓库</a> &nbsp;|&nbsp; 2026 年 12 月
+  </footer>
+</div>
+</body>
+</html>

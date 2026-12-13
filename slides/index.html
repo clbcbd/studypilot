@@ -1,0 +1,346 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StudyPilot · 项目汇报</title>
+<style>
+  :root{
+    --ink:#f2f3f9;
+    --muted:#9aa2bd;
+    --dim:#6f7796;
+    --accent:#a78bfa;
+    --accent2:#7c3aed;
+    --line:rgba(255,255,255,.10);
+    --card:rgba(255,255,255,.045);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;background:#0b0d18;}
+  body{
+    font-family:"Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(900px 600px at 12% -10%, rgba(124,58,237,.28), transparent 60%),
+      radial-gradient(900px 600px at 100% 110%, rgba(56,189,248,.16), transparent 60%),
+      #0b0d18;
+  }
+  #stage{
+    position:absolute; left:50%; top:50%;
+    width:1280px; height:720px; margin:-360px 0 0 -640px;
+    transform-origin:center center;
+  }
+  .slide{
+    position:absolute; inset:0; padding:58px 74px 64px;
+    display:none; flex-direction:column;
+    animation:fade .35s ease;
+  }
+  .slide.active{display:flex}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  .kicker{
+    font-size:13px; letter-spacing:.28em; color:var(--accent);
+    text-transform:uppercase; margin-bottom:14px; font-weight:600;
+  }
+  h1{font-size:60px; line-height:1.16; margin:0; letter-spacing:.01em}
+  h2{font-size:40px; line-height:1.25; margin:0 0 26px; letter-spacing:.01em}
+  h3{font-size:22px; margin:0 0 8px}
+  p{font-size:20px; line-height:1.75; color:#cfd4e6; margin:0 0 14px}
+  .big{font-size:30px; line-height:1.55; color:var(--ink)}
+  .muted{color:var(--muted)}
+  .accent{color:var(--accent)}
+  .mono{font-family:Consolas,monospace; font-size:18px; color:#c4b5fd}
+
+  .row{display:flex; gap:26px}
+  .col{flex:1; min-width:0}
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:16px;
+    padding:24px 26px;
+  }
+  .card .n{font-size:13px; color:var(--accent); letter-spacing:.16em; margin-bottom:10px}
+  .card h3{font-size:20px}
+  .card p{font-size:16px; line-height:1.65; margin:0; color:#a9b1c9}
+
+  .title-meta{display:flex; gap:34px; margin-top:34px; font-size:15px; color:var(--dim)}
+  .title-meta b{display:block; color:#cfd4e6; font-size:16px; font-weight:600; margin-bottom:4px}
+  .dotline{height:3px;width:74px;background:linear-gradient(90deg,var(--accent),#38bdf8);border-radius:2px;margin:26px 0}
+
+  .stats{display:flex; gap:20px; margin-top:auto}
+  .stat{flex:1; border-top:1px solid var(--line); padding-top:14px}
+  .stat b{display:block; font-size:34px; font-weight:700; letter-spacing:.01em}
+  .stat span{font-size:14px; color:var(--dim)}
+
+  .shot{
+    border-radius:12px; overflow:hidden; border:1px solid var(--line);
+    box-shadow:0 18px 50px rgba(0,0,0,.45); background:#fff;
+  }
+  .shot img{display:block; width:100%}
+  .shot.tall img{height:466px; object-fit:cover; object-position:top center}
+  body.still .slide{animation:none}
+
+  .bullets{list-style:none; padding:0; margin:6px 0 0}
+  .bullets li{
+    position:relative; padding-left:26px; font-size:20px; line-height:1.6;
+    color:#cfd4e6; margin-bottom:16px;
+  }
+  .bullets li::before{
+    content:""; position:absolute; left:0; top:11px; width:9px; height:9px;
+    border-radius:3px; background:linear-gradient(135deg,var(--accent),#38bdf8);
+  }
+  .bullets li b{color:#fff}
+
+  .flow{display:flex; align-items:center; gap:12px; margin-top:auto; margin-bottom:8px}
+  .flow .step{
+    flex:1; border:1px solid var(--line); background:var(--card); border-radius:12px;
+    padding:16px 14px; text-align:center; font-size:16px;
+  }
+  .flow .arrow{color:var(--dim); font-size:18px}
+
+  .quote{font-size:26px; line-height:1.7; color:#e6e8f5; border-left:3px solid var(--accent); padding-left:24px}
+
+  /* footer */
+  .nav{
+    position:fixed; left:0; right:0; bottom:0; height:4px; background:rgba(255,255,255,.06); z-index:9;
+  }
+  .nav i{display:block; height:100%; width:0; background:linear-gradient(90deg,var(--accent),#38bdf8); transition:width .25s}
+  .pager{
+    position:fixed; right:26px; bottom:18px; font-size:13px; color:var(--dim); letter-spacing:.1em; z-index:9;
+  }
+  .brand{
+    position:fixed; left:26px; bottom:18px; font-size:13px; color:var(--dim); letter-spacing:.12em; z-index:9;
+  }
+  .hint{position:fixed; left:50%; bottom:18px; transform:translateX(-50%); font-size:12px; color:#4b5271; z-index:9}
+</style>
+</head>
+<body>
+
+<div id="stage">
+
+  <!-- 1 封面 -->
+  <section class="slide active">
+    <div class="kicker">人工智能导论 · 课程实践</div>
+    <h1>学业 DDL 管家<br><span class="accent">StudyPilot</span></h1>
+    <div class="dotline"></div>
+    <p class="big">把课程、作业与复习压进同一条时间线<br>让「今晚做什么」不再靠临场决定</p>
+    <div class="title-meta">
+      <div><b>项目形态</b>零后端 · 单页原型</div>
+      <div><b>交付物</b>代码 / 原型 / 报告 / 汇报</div>
+      <div><b>时间</b>2026 年 12 月</div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>4</b><span>可交互视图</span></div>
+      <div class="stat"><b>15</b><span>张自绘图表</span></div>
+      <div class="stat"><b>0</b><span>第三方依赖</span></div>
+      <div class="stat"><b>6</b><span>轮 AI 协作</span></div>
+    </div>
+  </section>
+
+  <!-- 2 问题 -->
+  <section class="slide">
+    <div class="kicker">01 · 问题从哪来</div>
+    <h2>第 10 周，三个截止时间撞在一起</h2>
+    <div class="row" style="margin-top:8px">
+      <div class="col card"><div class="n">周一</div><h3>数据结构实验三</h3><p>预估 3 小时 · 权重 15%</p></div>
+      <div class="col card"><div class="n">周三</div><h3>AI 导论课程报告</h3><p>预估 6 小时 · 权重 30%</p></div>
+      <div class="col card"><div class="n">周四</div><h3>计网小组汇报</h3><p>预估 2.5 小时 · 权重 15%</p></div>
+    </div>
+    <p class="big" style="margin-top:44px">我记下了所有截止时间，<span class="accent">却没有一个工具告诉我今晚该做什么。</span></p>
+    <p class="muted" style="margin-top:auto">结果：周一刷手机、周二被切碎、周三通宵，报告初稿放弃了参考文献。</p>
+  </section>
+
+  <!-- 3 洞察 -->
+  <section class="slide">
+    <div class="kicker">01 · 需求旅程</div>
+    <h2>缺口不在「记录」，在「翻译」</h2>
+    <div class="flow">
+      <div class="step">触发<br><span class="muted" style="font-size:14px">一周 4 个 DDL</span></div>
+      <div class="arrow">→</div>
+      <div class="step">现状<br><span class="muted" style="font-size:14px">备忘录 / 群 / Excel</span></div>
+      <div class="arrow">→</div>
+      <div class="step">摩擦<br><span class="muted" style="font-size:14px">每晚重排 20 分钟</span></div>
+      <div class="arrow">→</div>
+      <div class="step" style="border-color:rgba(167,139,250,.5)">缺口<br><span class="muted" style="font-size:14px">只答「剩几天」</span></div>
+    </div>
+    <div class="quote" style="margin-top:56px">要解决的不是「记得住」，而是「排得开」：<br>把截止时间、工作量与课程表，翻译成今晚 19:00–20:40 的具体动作。</div>
+    <p class="muted" style="margin-top:auto">这句话后来变成整份报告的主线，也决定了后面每一章的方向。</p>
+  </section>
+
+  <!-- 4 竞品 -->
+  <section class="slide">
+    <div class="kicker">02 · 竞品分析</div>
+    <h2>五个工具，五次「做不到」</h2>
+    <div class="row" style="margin-top:4px">
+      <div class="col">
+        <ul class="bullets">
+          <li><b>滴答清单 / To Do</b><br><span class="muted">能排序，不能排时间</span></li>
+          <li><b>Google Calendar 时间块</b><br><span class="muted">能排时间，但要人自己算 15 小时</span></li>
+          <li><b>Notion 课程模板</b><br><span class="muted">好看，本质仍是表格</span></li>
+        </ul>
+      </div>
+      <div class="col">
+        <ul class="bullets">
+          <li><b>两个开源课表工具</b><br><span class="muted">只有课表，不含任务与复习</span></li>
+          <li><b>共同盲区</b><br><span class="muted">不避让上课时间、不生成复习、不解释排序</span></li>
+        </ul>
+        <p style="margin-top:26px">同一组 6 条任务、合计 15 小时，<span class="accent">没有一个能在 30 秒内回答「今晚做什么」</span>。</p>
+      </div>
+    </div>
+    <p class="muted" style="margin-top:auto">五连败是好消息：说明缺口真实存在，而不是我没找到好工具。</p>
+  </section>
+
+  <!-- 5 方案 -->
+  <section class="slide">
+    <div class="kicker">03 · 方案选型</div>
+    <h2>三条路，选最难但最贴合的那条</h2>
+    <div class="row" style="margin-top:6px">
+      <div class="col card"><div class="n">方案 A</div><h3>通用待办 App</h3><p>录入快、跨端；但不理解课程表，也不理解「完成之后要复习」。</p></div>
+      <div class="col card"><div class="n">方案 B</div><h3>日历 + 手动块</h3><p>可视化最好；每周手工拖 15 个块，第三周必然放弃。</p></div>
+      <div class="col card" style="border-color:rgba(167,139,250,.55);background:rgba(124,58,237,.14)">
+        <div class="n">方案 C · 采用</div><h3>自建轻量原型</h3><p>规则可解释、可修改、零部署；代价是三天开发与无跨端。</p></div>
+    </div>
+    <p class="big" style="margin-top:40px">选择依据不是「哪个最好」，而是<span class="accent">哪个与约束最匹配</span>：一个人、三天、零服务器、必须可解释。</p>
+    <p class="muted" style="margin-top:auto">主动划掉：不接教务系统、不做协作、不调大模型 API、不做账号体系。</p>
+  </section>
+
+  <!-- 6 架构 -->
+  <section class="slide">
+    <div class="kicker">04 · 系统实现</div>
+    <h2>三层架构，一个纯函数做核心</h2>
+    <div class="row" style="margin-top:10px;align-items:stretch">
+      <div class="col card"><div class="n">视图层</div><h3>4 个视图</h3><p>今日驾驶舱 / 任务与课程 / 周计划 / 复习队列。只负责把状态画成 HTML。</p></div>
+      <div class="col card" style="border-color:rgba(167,139,250,.5)"><div class="n">领域层</div><h3>排程引擎</h3><p>评分 · 空闲段计算 · 50 分钟块切分。纯函数，不碰 DOM，可单独测试。</p></div>
+      <div class="col card"><div class="n">数据层</div><h3>单一状态树</h3><p>localStorage 持久化 + JSON 导入导出；计划块运行时生成，不落库。</p></div>
+    </div>
+    <div class="mono" style="margin-top:34px">score = 0.55 × 紧迫度 + 0.25 × 权重 + 0.20 × 难度</div>
+    <p style="margin-top:18px">紧迫度 = clamp(1 − 剩余小时 / 168, 0, 1)：一周内线性衰减，越临近截止越靠前。</p>
+    <p class="muted" style="margin-top:auto">三文件、约 900 行、零依赖，双击 index.html 即可运行。</p>
+  </section>
+
+  <!-- 7 界面 1 -->
+  <section class="slide" style="padding-top:46px">
+    <div class="kicker">04 · 关键界面</div>
+    <h2 style="margin-bottom:18px">今日驾驶舱：一屏回答三个问题</h2>
+    <div class="shot tall"><img src="assets/shot-today.png" alt="今日驾驶舱"></div>
+    <p class="muted" style="margin-top:14px;font-size:15px">做什么（时间轴）· 为什么（优先级分数）· 有没有风险（风险清单 + 负载率）</p>
+  </section>
+
+  <!-- 8 界面 2 -->
+  <section class="slide">
+    <div class="kicker">04 · 关键界面</div>
+    <h2 style="margin-bottom:16px">看见排程结果，才会信任规则</h2>
+    <div class="row" style="flex:1;align-items:center">
+      <div class="col" style="flex:1.25">
+        <div class="shot"><img src="assets/shot-week.png" alt="周计划"></div>
+        <p class="muted" style="font-size:14px;margin-top:10px">周计划：浅色为课程、实色为自动排入的专注块</p>
+      </div>
+      <div class="col">
+        <div class="shot"><img src="assets/shot-review.png" alt="复习队列"></div>
+        <p class="muted" style="font-size:14px;margin-top:10px">复习队列：1 / 3 / 7 / 15 天四轮</p>
+        <p style="font-size:16px;margin-top:18px">完成一个任务，系统自动排四轮复习；复习同样占用专注块，而不是「等我有空」。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9 复盘 -->
+  <section class="slide">
+    <div class="kicker">05 · 项目复盘</div>
+    <h2>两个 bug：AI 写得像对的，但不对</h2>
+    <div class="row" style="margin-top:6px">
+      <div class="col card">
+        <div class="n">缺陷一</div>
+        <h3>五个块全堆在 08:00</h3>
+        <p>每个任务都从当天第一个空闲段重新开始，没有共享游标。<br><br>
+        修复：<span class="mono" style="font-size:15px">day.cur</span> 提升为当天状态，块间推进 10 分钟休息。</p>
+      </div>
+      <div class="col card">
+        <div class="n">缺陷二</div>
+        <h3>弹窗一直盖住页面</h3>
+        <p>CSS 的 <span class="mono" style="font-size:15px">display:grid</span> 覆盖了 <span class="mono" style="font-size:15px">[hidden]</span> 的默认样式。<br><br>
+        修复：补一条 <span class="mono" style="font-size:15px">[hidden]{display:none!important}</span>。</p>
+      </div>
+    </div>
+    <p class="big" style="margin-top:34px">两个 bug 都是<span class="accent">截图后才暴露</span>的——算法的正确性不等于视觉的正确性。</p>
+    <p class="muted" style="margin-top:auto">六轮迭代：功能在第 4 轮集中落地，缺陷峰值在第 5 轮，第 6 轮收敛。</p>
+  </section>
+
+  <!-- 10 体会 -->
+  <section class="slide">
+    <div class="kicker">06 · 课程体会</div>
+    <h2>Token 也是一种预算</h2>
+    <div class="row" style="margin-top:6px;align-items:flex-start">
+      <div class="col">
+        <ul class="bullets">
+          <li><b>预算意识比技巧重要</b><br><span class="muted">写需求先想「这句话值不值 200 token」，就像排任务先想「值不值两个专注块」</span></li>
+          <li><b>压缩不是省略，是重排优先级</b><br><span class="muted">保留结论、丢掉探索过程，和把 6 小时任务切成多个 50 分钟块同理</span></li>
+          <li><b>把模型用在刀刃上</b><br><span class="muted">运行时用规则（可解释、零 token），设计时用模型（一次性生成）</span></li>
+        </ul>
+      </div>
+      <div class="col" style="flex:.85">
+        <div class="card">
+          <div class="n">实测（估算）</div>
+          <h3 style="font-size:44px;margin:8px 0 4px">60k → 30k</h3>
+          <p>8 轮对话累计 token：全量上下文 vs 每轮摘要，总量下降约一半，返工反而更少。</p>
+        </div>
+        <p style="margin-top:22px;font-size:18px">好的 AI 协作，和好的排程一样，都是在<span class="accent">有限预算下做清醒的分配</span>。</p>
+      </div>
+    </div>
+    <p class="muted" style="margin-top:auto">Intent → 需求 → 选型 → Agent 分工 → Token 预算：这门课的概念在这个项目里连成了一条链。</p>
+  </section>
+
+  <!-- 11 结尾 -->
+  <section class="slide">
+    <div class="kicker">Thanks</div>
+    <h1 style="font-size:52px">从「记得住」到「排得开」</h1>
+    <div class="dotline"></div>
+    <p class="big">一个不复杂的项目，但完整走过了<br>发现痛点 → 定义需求 → 方案对比 → 实现 → 复盘 → 概念提炼。</p>
+    <p style="margin-top:26px;color:#cfd4e6">仓库：代码 / 原型 HTML / 报告 PDF / 汇报 HTML<br>打开 <span class="mono">app/index.html</span> 即可试用</p>
+    <p class="muted" style="margin-top:auto">最大的收获不是做出了一个能用的工具，而是学会了把一个模糊的不舒服，翻译成一个能被验证的问题。</p>
+  </section>
+
+</div>
+
+<div class="nav"><i id="bar"></i></div>
+<div class="brand">StudyPilot · 学业 DDL 管家</div>
+<div class="pager"><span id="cur">1</span> / <span id="tot">11</span></div>
+<div class="hint">← → / 空格 翻页 · F 全屏</div>
+
+<script>
+(function () {
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var idx = 0;
+  document.getElementById('tot').textContent = slides.length;
+
+  function fit() {
+    var s = Math.min(window.innerWidth / 1280, window.innerHeight / 720) * 0.985;
+    document.getElementById('stage').style.transform = 'scale(' + s + ')';
+  }
+
+  function show(n) {
+    idx = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach(function (s, i) { s.classList.toggle('active', i === idx); });
+    document.getElementById('cur').textContent = idx + 1;
+    document.getElementById('bar').style.width = ((idx + 1) / slides.length * 100) + '%';
+    if (history.replaceState) history.replaceState(null, '', '#' + (idx + 1));
+  }
+
+  window.addEventListener('resize', fit);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); show(idx + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); show(idx - 1); }
+    else if (e.key === 'Home') show(0);
+    else if (e.key === 'End') show(slides.length - 1);
+    else if (e.key === 'f' || e.key === 'F') {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+      else document.exitFullscreen();
+    }
+  });
+  document.addEventListener('click', function (e) {
+    if (e.clientX > window.innerWidth * 0.6) show(idx + 1);
+  });
+
+  if (location.search.indexOf("still=1") > -1) document.body.classList.add("still");
+  fit();
+  show(parseInt((location.hash || '#1').slice(1), 10) - 1 || 0);
+})();
+</script>
+</body>
+</html>

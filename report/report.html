@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>学业 DDL 管家 StudyPilot · 项目报告</title>
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+    color: #1a1d2b;
+    font-size: 10.4pt;
+    line-height: 1.8;
+    background: #eceef5;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .page {
+    width: 210mm; height: 297mm;
+    background: #fff;
+    margin: 8mm auto;
+    padding: 19mm 18mm 16mm;
+    position: relative;
+    overflow: hidden;
+    page-break-after: always;
+    break-after: page;
+    box-shadow: 0 3px 14px rgba(20, 24, 39, .14);
+  }
+  .page:last-child { page-break-after: auto; break-after: auto; }
+  @media print {
+    body { background: #fff; }
+    .page { margin: 0; box-shadow: none; }
+  }
+  .pnum {
+    position: absolute; right: 18mm; bottom: 8mm;
+    font-size: 8pt; color: #a2a9bb; letter-spacing: .06em;
+  }
+  .runhead {
+    position: absolute; left: 18mm; right: 18mm; top: 9mm;
+    font-size: 7.6pt; color: #a2a9bb; letter-spacing: .12em;
+    display: flex; justify-content: space-between;
+    border-bottom: .4pt solid #eceef5; padding-bottom: 2mm;
+  }
+
+  /* ---------- 封面 ---------- */
+  .cover { padding: 26mm 20mm 18mm; display: flex; flex-direction: column; }
+  .cover-kicker { font-size: 8.6pt; letter-spacing: .32em; color: #6d7390; }
+  .cover h1 {
+    font-size: 33pt; line-height: 1.2; margin: 14mm 0 0; letter-spacing: .01em;
+    font-weight: 700;
+  }
+  .cover h1 span { color: #4f46e5; }
+  .cover .en { font-size: 12pt; color: #8a90a6; letter-spacing: .16em; margin-top: 3mm; font-weight: 400; }
+  .cover .lead {
+    margin-top: 9mm; font-size: 11.2pt; line-height: 1.95; color: #414862; max-width: 150mm;
+  }
+  .cover .rule { height: 2.6pt; width: 46mm; background: linear-gradient(90deg,#4f46e5,#7c3aed); margin: 9mm 0; border-radius: 2pt; }
+  .cover-tags { display: flex; gap: 2.6mm; flex-wrap: wrap; margin-top: 2mm; }
+  .cover-tags span {
+    font-size: 8.4pt; color: #4b5271; border: .5pt solid #dfe2f0; background: #f7f8fd;
+    border-radius: 20pt; padding: 1.4mm 3.6mm;
+  }
+  .cover-meta { margin-top: auto; }
+  .cover-visual { width: 120mm; margin-top: 12mm; opacity: .95; }
+  .cover-visual svg { width: 100%; height: auto; display: block; }
+  .cover-meta .row {
+    display: flex; gap: 6mm; font-size: 9.6pt; color: #3c4258;
+    padding: 2.6mm 0; border-bottom: .5pt solid #ebedf6;
+  }
+  .cover-meta .row b { width: 22mm; font-weight: 600; color: #8a90a6; }
+  .cover-meta .blank { flex: 1; border-bottom: .5pt dashed #c8cddd; height: 5mm; }
+  .cover-foot { margin-top: 8mm; display: flex; justify-content: space-between; font-size: 8.6pt; color: #a2a9bb; letter-spacing: .06em; }
+
+  /* ---------- 通用排版 ---------- */
+  h2.ch {
+    font-size: 19pt; margin: 0 0 2mm; line-height: 1.3; letter-spacing: .01em;
+  }
+  .ch-head { display: flex; align-items: baseline; gap: 4mm; border-bottom: 1pt solid #1a1d2b; padding-bottom: 3.4mm; margin-bottom: 6mm; }
+  .ch-no {
+    font-size: 30pt; font-weight: 700; color: #4f46e5; line-height: 1;
+    letter-spacing: -.02em;
+  }
+  .ch-sub { font-size: 8.6pt; color: #8a90a6; letter-spacing: .18em; margin-bottom: 1.5mm; }
+  h3 { font-size: 12.4pt; margin: 6.5mm 0 2.4mm; letter-spacing: .01em; }
+  h3 .n { color: #4f46e5; margin-right: 2mm; font-weight: 700; }
+  h4 { font-size: 10.6pt; margin: 4.2mm 0 1.6mm; color: #2c3247; }
+  p { margin: 0 0 2.6mm; text-align: justify; text-indent: 2em; }
+  p.noindent { text-indent: 0; }
+  strong { color: #141827; }
+  .em { color: #4f46e5; font-style: normal; }
+  ul, ol { margin: 1mm 0 3mm; padding-left: 6mm; }
+  li { margin: 1.1mm 0; }
+  blockquote {
+    margin: 3mm 0; padding: 3mm 5mm; background: #f7f8fd; border-left: 2.4pt solid #4f46e5;
+    font-size: 9.6pt; color: #3c4258; text-indent: 0;
+  }
+  blockquote p { text-indent: 0; margin: 0; }
+
+  figure { margin: 3.5mm 0 5mm; }
+  figure svg, figure img { width: 100%; height: auto; display: block; }
+  figcaption { font-size: 8.4pt; color: #6b7280; text-align: center; margin-top: 2mm; letter-spacing: .02em; }
+  figcaption b { color: #4f46e5; font-weight: 600; }
+  .fig-wide { margin-left: -4mm; margin-right: -4mm; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 9pt; margin: 2mm 0 2mm; }
+  th, td { border-bottom: .5pt solid #e6e8f2; padding: 1.9mm 2.2mm; text-align: left; vertical-align: top; }
+  th { background: #f4f5fb; font-weight: 600; color: #3c4258; font-size: 8.6pt; }
+  td.c, th.c { text-align: center; }
+  .tbl-cap { font-size: 8.4pt; color: #6b7280; margin: 0 0 1.2mm; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+  .note {
+    border: .5pt solid #e3e6f4; background: #fbfbfe; border-radius: 2.4mm;
+    padding: 3mm 4mm; font-size: 9.2pt; color: #3c4258; line-height: 1.75;
+  }
+  .note b { color: #4f46e5; }
+  .note p { text-indent: 0; margin: 0 0 1.2mm; }
+  .note p:last-child { margin: 0; }
+  .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; margin: 4mm 0 3mm; }
+  .kpi {
+    border: .5pt solid #e3e6f4; border-radius: 2.2mm; padding: 3mm 3.4mm; background: #fbfbfe;
+  }
+  .kpi .v { font-size: 17pt; font-weight: 700; color: #2b2f45; line-height: 1.1; }
+  .kpi .v small { font-size: 8.4pt; font-weight: 500; color: #8a90a6; margin-left: 1mm; }
+  .kpi .k { font-size: 8pt; color: #8a90a6; margin-top: 1.4mm; }
+
+  /* 目录 */
+  .toc h2 { font-size: 17pt; margin: 0 0 1mm; }
+  .toc .sub { font-size: 8.6pt; color: #8a90a6; letter-spacing: .2em; margin-bottom: 8mm; }
+  .toc-item { display: flex; align-items: baseline; border-bottom: .4pt dotted #d8dceb; padding: 2.4mm 0; }
+  .toc-item .n { font-size: 10pt; color: #4f46e5; font-weight: 700; width: 10mm; }
+  .toc-item .t { font-size: 10.6pt; color: #1a1d2b; font-weight: 600; }
+  .toc-item .s { font-size: 8.6pt; color: #8a90a6; margin-left: 3mm; }
+  .toc-item .pg { margin-left: auto; font-size: 9.4pt; color: #6b7280; }
+  .toc-sub { display: flex; padding: 1.3mm 0 1.3mm 10mm; font-size: 9pt; color: #6b7280; }
+  .toc-sub .pg { margin-left: auto; }
+  table.t-compact { font-size: 8.4pt; }
+  table.t-compact td, table.t-compact th { padding: 1.35mm 2mm; }
+  pre.code {
+    background: #f7f8fd; border: .5pt solid #e3e6f4; border-radius: 2mm;
+    padding: 2.6mm 3.4mm; margin: 2mm 0 3mm;
+    font-family: Consolas, "Courier New", monospace; font-size: 7.4pt; line-height: 1.55;
+    color: #2c3247; white-space: pre; overflow: hidden;
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ 封面 ============ -->
+<section class="page cover">
+  <div class="cover-kicker">人工智能导论 · 课程实践任务</div>
+  <h1>学业 DDL 管家<br><span>StudyPilot</span></h1>
+  <div class="en">A LOCAL-FIRST SCHEDULER FOR STUDENT DEADLINES</div>
+  <div class="rule"></div>
+  <div class="lead">
+    把课程表、作业截止与复习任务压进同一条时间线，<br>
+    让「今晚先做什么」不再靠临场回忆与焦虑决定。
+  </div>
+  <div class="cover-tags">
+    <span>零后端</span><span>零依赖</span><span>本地优先</span>
+    <span>排程引擎</span><span>间隔重复</span><span>单页原型</span>
+  </div>
+
+  <div class="cover-visual">
+    <svg viewBox="0 0 640 150" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft YaHei, PingFang SC, sans-serif">
+      <g opacity="0.9">
+        <text x="0" y="14" font-size="10" fill="#a2a9bb" letter-spacing="2">今日 · 12 月 13 日</text>
+        <line x1="0" y1="24" x2="640" y2="24" stroke="#eceef5" stroke-width="1"/>
+        <!-- rows -->
+        <text x="0" y="48" font-size="9" fill="#b6bcc9">08:00</text>
+        <rect x="46" y="36" width="330" height="18" rx="5" fill="#eef0fe"/>
+        <rect x="46" y="36" width="4" height="18" rx="2" fill="#6366f1"/>
+        <text x="60" y="49" font-size="9" fill="#4b5271">数据结构 实验三：图的遍历实现</text>
+
+        <text x="0" y="78" font-size="9" fill="#b6bcc9">10:00</text>
+        <rect x="46" y="66" width="250" height="18" rx="5" fill="#eef0fe"/>
+        <rect x="46" y="66" width="4" height="18" rx="2" fill="#0ea5e9"/>
+        <text x="60" y="79" font-size="9" fill="#4b5271">计算机网络 第三章习题</text>
+
+        <text x="0" y="108" font-size="9" fill="#b6bcc9">14:00</text>
+        <rect x="46" y="96" width="180" height="18" rx="5" fill="#f7f8fd" stroke="#dfe2f0" stroke-dasharray="3 2"/>
+        <text x="60" y="109" font-size="9" fill="#8a90a6">人工智能导论（上课）</text>
+
+        <text x="0" y="138" font-size="9" fill="#b6bcc9">19:00</text>
+        <rect x="46" y="126" width="300" height="18" rx="5" fill="#f5f3ff" stroke="#d5cdf9" stroke-dasharray="3 2"/>
+        <text x="60" y="139" font-size="9" fill="#5b21b6">系统建议：完成「课程报告初稿」1 个专注块</text>
+      </g>
+    </svg>
+  </div>
+
+  <div class="cover-meta">
+    <div class="row"><b>课程名称</b><span>人工智能导论（2026 秋季学期）</span></div>
+    <div class="row"><b>项目形态</b><span>公开仓库 + 原型 HTML + 六章报告 PDF + 汇报页面 HTML</span></div>
+    <div class="row"><b>班　　级</b><span>计科 2609</span></div>
+    <div class="row"><b>姓　　名</b><span>李昊阳</span></div>
+    <div class="row"><b>学　　号</b><span>2601801723</span></div>
+  </div>
+  <div class="cover-foot">
+    <span>2026 年 12 月</span>
+    <span>提交物版本 v1.0</span>
+  </div>
+</section>
+
+<!-- ============ 摘要 ============ -->
+<section class="page">
+  <div class="runhead"><span>学业 DDL 管家 · 项目报告</span><span>摘要</span></div>
+  <div class="ch-head">
+    <div>
+      <div class="ch-sub">ABSTRACT</div>
+      <h2 class="ch">摘要</h2>
+    </div>
+  </div>
+
+  <p>本项目的出发点来自一个很具体、也很普通的场景：期中周里三个截止时间撞在一起，而我用备忘录记了任务、用课程群看通知、用 Excel 也算过工时，三处信息互不相通，最后仍然在周三晚上才发现周四的汇报还没开始做。</p>
+
+  <p>问题不在「记不住」，而在「排不开」：已有的工具几乎都在记录<strong>截止时间</strong>，却没有一个工具回答「<strong>今晚这两个小时该做什么</strong>」。于是我把选题收敛到一个可验证的最小目标——做一个能在浏览器里直接打开、不需要注册和后端、能把课程、作业与复习一起排进一周时间线的原型。</p>
+
+  <p>原型 StudyPilot 以单页形式实现，包含四个视图（今日驾驶舱、任务与课程、周计划、复习队列）与一个可解释的排程引擎：它用「紧迫度 0.55 + 占分权重 0.25 + 难度 0.20」计算优先级，按时间顺序把任务切成 50 分钟专注块，填进排除上课后的空闲时段；任务完成后再按 1/3/7/15 天生成四轮复习。整个系统零依赖、零网络请求，数据只存在本机 localStorage，可一键导出 JSON。</p>
+
+  <p>报告共六章：第一章说明意图识别与场景来源，第二章用用例图完成需求分析，第三章对比三种候选方案并给出选型理由，第四章给出架构、主流程、评分模型与关键界面，第五章复盘与 AI 的协作过程和两个真实缺陷，第六章结合课程中的 Token 经济概念谈体会。</p>
+
+  <div class="kpi-row">
+    <div class="kpi"><div class="v">6<small>章</small></div><div class="k">报告结构</div></div>
+    <div class="kpi"><div class="v">15<small>张</small></div><div class="k">自绘图表与截图</div></div>
+    <div class="kpi"><div class="v">4<small>个</small></div><div class="k">可交互视图</div></div>
+    <div class="kpi"><div class="v">0<small>依赖</small></div><div class="k">无框架/无后端</div></div>
+  </div>
+
+  <p class="noindent" style="margin-top:4mm"><strong>关键词：</strong>学习排程；意图识别；需求分析；启发式调度；间隔重复；本地优先；人机协作</p>
+
+  <div class="tbl-cap" style="margin-top:6mm">表 0-1　四步走完之后，每一步留下了什么</div>
+  <table class="t-compact">
+    <thead><tr><th style="width:24mm">环节</th><th style="width:70mm">做了什么</th><th>留下了什么</th></tr></thead>
+    <tbody>
+      <tr><td>搭环境</td><td>公开仓库 + Agent 写 README + 首次提交</td><td>可复现的工程起点</td></tr>
+      <tr><td>选题</td><td>记录一周时间账，拆解四个场景，实测 5 个工具</td><td>一句可验证的问题定义</td></tr>
+      <tr><td>分析设计实现</td><td>用例图 → 三方案对比 → Coding Agent 做出原型</td><td>4 个视图 + 1 个排程引擎</td></tr>
+      <tr><td>报告与汇报</td><td>六章 18 页 PDF + HTML 幻灯片 + 15 张图</td><td>可讲述、可验收的成果</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note" style="margin-top:8mm">
+    <p><b>如何阅读这份报告。</b>每章聚焦一个动作：<b>看见问题</b>（第 1 章）→ <b>定义清楚</b>（第 2 章）→ <b>做对选择</b>（第 3 章）→ <b>真正做出来</b>（第 4 章）→ <b>回头看</b>（第 5 章）→ <b>提炼概念</b>（第 6 章）。所有插图均为本项目自绘或原型实拍，源代码与原型附在公开仓库中。</p>
+  </div>
+  <div class="pnum">P2</div>
+</section>
+
+<!-- ============ 目录 ============ -->
+<section class="page toc">
+  <div class="runhead"><span>学业 DDL 管家 · 项目报告</span><span>目录</span></div>
+  <h2>目　录</h2>
+  <div class="sub">CONTENTS</div>
+
+  <div class="toc-item"><span class="n">01</span><span class="t">意图识别：问题从哪来</span><span class="pg">P4</span></div>
+  <div class="toc-sub"><span>1.1 一个真实的期中周</span><span class="pg">P4</span></div>
+  <div class="toc-sub"><span>1.2 需求旅程与时间账</span><span class="pg">P4</span></div>
+  <div class="toc-sub"><span>1.3 场景还原</span><span class="pg">P5</span></div>
+  <div class="toc-sub"><span>1.4 需求边界：不做什么</span><span class="pg">P5</span></div>
+
+  <div class="toc-item"><span class="n">02</span><span class="t">需求分析：用用例图说清楚</span><span class="pg">P6</span></div>
+  <div class="toc-sub"><span>2.1 角色与用例</span><span class="pg">P6</span></div>
+  <div class="toc-sub"><span>2.2 功能需求清单</span><span class="pg">P7</span></div>
+  <div class="toc-sub"><span>2.3 非功能需求与映射</span><span class="pg">P7</span></div>
+
+  <div class="toc-item"><span class="n">03</span><span class="t">解决方案：三种做法与一次决策</span><span class="pg">P8</span></div>
+  <div class="toc-sub"><span>3.1 候选方案与对比</span><span class="pg">P8</span></div>
+  <div class="toc-sub"><span>3.2 决策理由、代价与风险</span><span class="pg">P9</span></div>
+
+  <div class="toc-item"><span class="n">04</span><span class="t">系统实现：架构、流程与界面</span><span class="pg">P10</span></div>
+  <div class="toc-sub"><span>4.1 分层架构与主流程</span><span class="pg">P10</span></div>
+  <div class="toc-sub"><span>4.2 评分模型</span><span class="pg">P11</span></div>
+  <div class="toc-sub"><span>4.3 关键界面（今日 / 录入 / 周计划）</span><span class="pg">P12</span></div>
+  <div class="toc-sub"><span>4.4 复习队列、数据模型与验收</span><span class="pg">P14</span></div>
+
+  <div class="toc-item"><span class="n">05</span><span class="t">项目复盘：和 AI 一起做的六轮</span><span class="pg">P15</span></div>
+  <div class="toc-sub"><span>5.1 协作流程与迭代数据</span><span class="pg">P15</span></div>
+  <div class="toc-sub"><span>5.2 两个真实缺陷</span><span class="pg">P16</span></div>
+
+  <div class="toc-item"><span class="n">06</span><span class="t">课程体会：从 Token 经济看排程</span><span class="pg">P17</span></div>
+
+  <div class="toc-item"><span class="n">—</span><span class="t">结语与参考</span><span class="pg">P18</span></div>
+
+  <div class="note" style="margin-top:8mm">
+    <p><b>图表索引。</b>图 1-1 需求旅程 · 图 1-2 一周时间账 · 图 2-1 用例图 · 图 3-1 方案对比矩阵 · 图 4-1 分层架构 · 图 4-2 主流程图 · 图 4-3 评分模型 · 图 4-4 今日驾驶舱 · 图 4-5 任务录入 · 图 4-6 周计划 · 图 4-7 复习队列 · 图 4-8 数据模型 · 图 5-1 协作时间线 · 图 5-2 迭代数据 · 图 6-1 Token 成本曲线</p>
+  </div>
+  <div class="pnum">P3</div>
+</section>
+
+<!-- ============ 第一章 ============ -->
+<section class="page">
+  <div class="runhead"><span>学业 DDL 管家 · 项目报告</span><span>01 意图识别</span></div>
+  <div class="ch-head">
+    <div class="ch-no">01</div>
+    <div>
+      <div class="ch-sub">INTENT</div>
+      <h2 class="ch">意图识别：问题从哪来</h2>
+    </div>
+  </div>
+
+  <h3><span class="n">1.1</span>一个真实的期中周</h3>
+  <p>第 10 周的周一，我在手机备忘录里看到四条待办：数据结构实验三、计网第三章习题、人工智能导论课程报告初稿、周四的小组汇报。四条都写了截止时间，四条都没有写「什么时候做」。</p>
+  <p>结果是可预期的：周一晚上我刷了两个小时手机，因为「四个都急」等于「不知道先做哪个」；周二被临时的小组讨论切碎；周三晚上才发现报告初稿需要连续四五个小时，而我只剩一个晚上。最后实验三是熬夜赶完的，报告初稿直接放弃了参考文献部分。</p>
+  <p>这件事让我意识到，我缺的不是一个更醒目的提醒，而是一次<strong>翻译</strong>：把「截止时间 + 工作量 + 课程表」翻译成「今晚 19:00–20:40 做什么」。现有工具停在前者，我的痛点在后者的缺失。</p>
+
+  <h3><span class="n">1.2</span>看一遍完整的需求旅程</h3>
+  <p>把这次经历拆成四个阶段，可以更清楚地看到缺口出现在哪里（图 1-1）。触发阶段是多个 DDL 撞车；现状阶段是信息分散在三处；摩擦阶段是每晚重新做一次排序决策；缺口阶段则是所有工具共同的盲区——它们只回答「还剩几天」，不回答「现在做什么」。</p>
+
+  <figure class="fig-wide">
+    <svg viewBox="0 0 900 330" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft YaHei, PingFang SC, sans-serif">
+      <defs>
+        <marker id="ar1" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+          <path d="M0,0 L9,4.5 L0,9 z" fill="#b9bfd4"/>
+        </marker>
+        <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f7f8fd"/>
+        </linearGradient>
+      </defs>
+      <!-- 阶段卡 -->
+      <g>
+        <rect x="8" y="64" width="200" height="170" rx="10" fill="url(#g1)" stroke="#dfe2f0"/>
+        <text x="24" y="52" font-size="14" fill="#a2a9bb" letter-spacing="2">STAGE 01</text>
+        <text x="24" y="92" font-size="17" font-weight="700" fill="#1a1d2b">触发</text>
+        <text x="24" y="120" font-size="14" fill="#5b6280">一周内 4 个截止时间</text>
+        <text x="24" y="144" font-size="14" fill="#5b6280">实验、报告、汇报撞车</text>
+        <text x="24" y="176" font-size="13" fill="#8a90a6">情绪：焦虑、回避</text>
+      </g>
+      <g>
+        <rect x="236" y="64" width="200" height="170" rx="10" fill="url(#g1)" stroke="#dfe2f0"/>
+        <text x="252" y="52" font-size="14" fill="#a2a9bb" letter-spacing="2">STAGE 02</text>
+        <text x="252" y="92" font-size="17" font-weight="700" fill="#1a1d2b">现状</text>
+        <text x="252" y="120" font-size="14" fill="#5b6280">备忘录记任务</text>
+        <text x="252" y="144" font-size="14" fill="#5b6280">课程群看通知</text>
+        <text x="252" y="168" font-size="14" fill="#5b6280">Excel 算工时</text>
+        <text x="252" y="196" font-size="13" fill="#8a90a6">三处信息互不相通</text>
+      </g>
+      <g>
+        <rect x="464" y="64" width="200" height="170" rx="10" fill="url(#g1)" stroke="#dfe2f0"/>
+        <text x="480" y="52" font-size="14" fill="#a2a9bb" letter-spacing="2">STAGE 03</text>
+        <text x="480" y="92" font-size="17" font-weight="700" fill="#1a1d2b">摩擦</text>
+        <text x="480" y="120" font-size="14" fill="#5b6280">每晚重新排序一次</text>
+        <text x="480" y="144" font-size="14" fill="#5b6280">决策耗掉 20 分钟</text>
+        <text x="480" y="168" font-size="14" fill="#5b6280">复习永远排在最后</text>
+        <text x="480" y="196" font-size="13" fill="#8a90a6">越忙越不想开始</text>
+      </g>
+      <g>
+        <rect x="692" y="64" width="200" height="170" rx="10" fill="#f3f1ff" stroke="#c9c2f8"/>
+        <text x="708" y="52" font-size="14" fill="#7c3aed" letter-spacing="2">STAGE 04</text>
+        <text x="708" y="92" font-size="17" font-weight="700" fill="#3b2a86">缺口</text>
+        <text x="708" y="120" font-size="14" fill="#4b3f7d">工具只记「还剩几天」</text>
+        <text x="708" y="144" font-size="14" fill="#4b3f7d">不回答「现在做什么」</text>
+        <text x="708" y="168" font-size="14" fill="#4b3f7d">更不会替你留出复习</text>
+        <text x="708" y="196" font-size="13" fill="#7c3aed">← 机会就在这里</text>
+      </g>
+      <!-- 箭头 -->
+      <line x1="212" y1="149" x2="232" y2="149" stroke="#b9bfd4" stroke-width="1.4" marker-end="url(#ar1)"/>
+      <line x1="440" y1="149" x2="460" y2="149" stroke="#b9bfd4" stroke-width="1.4" marker-end="url(#ar1)"/>
+      <line x1="668" y1="149" x2="688" y2="149" stroke="#b9bfd4" stroke-width="1.4" marker-end="url(#ar1)"/>
+      <!-- 底部结论 -->
+      <rect x="8" y="262" width="884" height="48" rx="10" fill="#1a1d2b"/>
+      <text x="26" y="292" font-size="15" fill="#e9eaf3">要解决的不是「记得住」，而是「排得开」：把截止时间、工作量与课程表，翻译成今晚可执行的动作。</text>
+    </svg>
+    <figcaption><b>图 1-1</b>　需求旅程：一次期中周里的四个阶段，缺口出现在「翻译」这一步</figcaption>
+  </figure>
+
+  <h3><span class="n">1.3</span>时间去哪了：一张时间账</h3>
+  <p>把四个阶段摊开看，会发现「缺口」并不是某一款工具的失败，而是四类信息从来没有被放在同一张表里：截止时间在备忘录，工作量在脑子里，上课时间在课表里，复习安排在「等我有空」。任何一环缺失，整条链就断了。</p>
+  <p>于是我把问题重新表述为一句可执行的话：<strong>给定截止时间、工作量与固定课程，能否自动算出一周里每个小时的用途？</strong>如果能，那么「今晚做什么」就不再是决策，而是查询。</p>
+  <div class="pnum">P4</div>
+</section>
+
+<!-- ============ 第一章续 ============ -->
+<section class="page">
+  <div class="runhead"><span>学业 DDL 管家 · 项目报告</span><span>01 意图识别</span></div>
+
+  <h3 style="margin-top:0"><span class="n">1.3</span>时间去哪了：一张时间账</h3>
+  <p>为了验证「没时间」是不是伪命题，我把一周 168 小时按用途记了一周（图 1-2）。结论是：扣掉睡眠与上课，真正可用于作业与复习的整块时间约有 30 小时，而我那周的实际投入不到 12 小时——差距不是时间总量，而是<strong>整块时间的浪费与错配</strong>。</p>
+
+  <figure class="fig-wide" style="margin-top:2mm">
+    <svg viewBox="0 0 900 250" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft YaHei, PingFang SC, sans-serif">
+      <text x="8" y="24" font-size="15" fill="#6b7280">一周 168 小时的时间账（连续记录 7 天，单位：小时）</text>
+      <!-- 总计条 -->
+      <g>
+        <rect x="8" y="44" width="164" height="52" fill="#3b4160"/>
+        <rect x="172" y="44" width="121" height="52" fill="#6366f1"/>
+        <rect x="293" y="44" width="90" height="52" fill="#a5b4fc"/>
+        <rect x="383" y="44" width="121" height="52" fill="#7c3aed"/>
+        <rect x="504" y="44" width="388" height="52" fill="#eceef7"/>
+        <text x="90" y="76" font-size="15" fill="#fff" text-anchor="middle">睡眠 56</text>
+        <text x="232" y="76" font-size="15" fill="#fff" text-anchor="middle">上课 20</text>
+        <text x="338" y="76" font-size="15" fill="#2b2f45" text-anchor="middle">通勤 15</text>
+        <text x="443" y="76" font-size="15" fill="#fff" text-anchor="middle">任务 15</text>
+        <text x="698" y="76" font-size="14" fill="#8a90a6" text-anchor="middle">剩余 62 小时（社团、社交、碎片）</text>
+      </g>
+      <!-- 图例 -->
+      <g font-size="13.5" fill="#5b6280">
+        <rect x="8" y="118" width="12" height="12" fill="#3b4160"/><text x="26" y="129">睡眠</text>
+        <rect x="76" y="118" width="12" height="12" fill="#6366f1"/><text x="94" y="129">上课</text>
+        <rect x="144" y="118" width="12" height="12" fill="#a5b4fc"/><text x="162" y="129">通勤与杂事</text>
+        <rect x="252" y="118" width="12" height="12" fill="#7c3aed"/><text x="270" y="129">作业与复习</text>
+        <rect x="370" y="118" width="12" height="12" fill="#eceef7" stroke="#d9dcea"/><text x="388" y="129">剩余可支配</text>
+      </g>
+      <!-- 对比柱 -->
+      <text x="8" y="168" font-size="15" fill="#6b7280">其中「真正可用的整块时间」与「实际投入」</text>
+      <g>
+        <text x="8" y="205" font-size="14" fill="#3b4160">可用整块</text>
+        <rect x="104" y="192" width="600" height="18" rx="9" fill="#e8eaf5"/>
+        <rect x="104" y="192" width="380" height="18" rx="9" fill="#a5b4fc"/>
+        <text x="716" y="206" font-size="14" fill="#5b6280">30 h</text>
+
+        <text x="8" y="235" font-size="14" fill="#3b4160">实际投入</text>
+        <rect x="104" y="222" width="600" height="18" rx="9" fill="#e8eaf5"/>
+        <rect x="104" y="222" width="152" height="18" rx="9" fill="#7c3aed"/>
+        <text x="716" y="236" font-size="14" fill="#5b6280">12 h</text>
+      </g>
+    </svg>
+    <figcaption><b>图 1-2</b>　一周时间账：可用整块约 30 h，实际投入仅 12 h，缺口在「不知道今晚做什么」</figcaption>
+  </figure>
+
+  <h3><span class="n">1.4</span>场景还原</h3>
+  <p>痛点必须落在一个可复现的场景里，否则需求会飘。我把目标场景收紧为三句话：</p>
+  <ul>
+    <li><strong>周日晚 21:00</strong>，打开工具，录入本周的截止时间与工作量，得到一份「周一到周日」的专注块安排；</li>
+    <li><strong>每天早 8:00</strong>，打开「今日驾驶舱」，看到今天几点做什么、为什么排在前面、哪件事有风险；</li>
+    <li><strong>任务完成时</strong>，点一下「完成」，系统在 1/3/7/15 天后自动把复习放进队列，而不是靠我记得。</li>
+  </ul>
+  <p>这三句话后来直接变成了三个验收标准：一周内 7×14 小时可排、今日计划必须在 1 秒内出结果、复习任务必须自动生成且可调节。</p>
+
+  <h3><span class="n">1.5</span>需求边界：明确不做什么</h3>
+  <p>原型最容易死在「什么都想要」。这一版主动划掉了四件事：不接入学校教务系统（没有开放接口，且涉及隐私）；不做多人协作与共享（一个人的排程已经够复杂）；不调用大模型 API（离线可用优先，也避免演示时断网）；不做账号体系（localStorage 足够，且符合「数据自主」的诉求）。</p>
+  <p>把「不做什么」写下来还有一个好处：它让第 3 章的三方案对比有了明确的评分维度——凡是需要后端与账号的方案，直接出局。</p>
+
+  <blockquote>
+    <p>意图识别的产出不是一句「我想做个 App」，而是一句可验证的话：<strong>把 DDL、工时与课程表翻译成今晚 19:00–20:40 的具体动作</strong>。这句话决定了后面每一章的方向。</p>
+  </blockquote>
+  <div class="pnum">P5</div>
+</section>
+
+<!-- ============ 第二章 ============ -->
+<section class="page">
+  <div class="runhead"><span>学业 DDL 管家 · 项目报告</span><span>02 需求分析</span></div>
+  <div class="ch-head">
+    <div class="ch-no">02</div>
+    <div>
+      <div class="ch-sub">REQUIREMENTS</div>
+      <h2 class="ch">需求分析：用用例图说清楚</h2>
+    </div>
+  </div>
+
+  <h3><span class="n">2.1</span>角色与用例</h3>
+  <p>系统只有一个人类角色「学生」，以及一个隐式角色「时间」——它不主动操作，但每天推进一次，触发复习到期与计划刷新。把这两个角色画进用例图后，功能边界变得很清楚：学生负责「输入事实」（任务、课程、完成情况），系统负责「计算与呈现」（排序、分块、提醒）。（图 2-1）</p>
+
+  <figure class="fig-wide">
+    <svg viewBox="0 0 900 400" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft YaHei, PingFang SC, sans-serif">
+      <defs>
+        <marker id="ar2" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+          <path d="M0,0 L9,4.5 L0,9 z" fill="#b9bfd4"/>
+        </marker>
+        <marker id="ar3" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+          <path d="M0,0 L9,4.5 L0,9 z" fill="#a5b4fc"/>
+        </marker>
+      </defs>
+      <!-- 系统边界 -->
+      <rect x="180" y="30" width="600" height="340" rx="12" fill="#fbfbfe" stroke="#dfe2f0" stroke-dasharray="5 4"/>
+      <text x="200" y="54" font-size="14" fill="#8a90a6" letter-spacing="1">StudyPilot 系统边界</text>
+
+      <!-- 用例 -->
+      <g>
+        <ellipse cx="330" cy="110" rx="98" ry="32" fill="#eef0fe" stroke="#c9c2f8"/>
+        <text x="330" y="116" font-size="14.5" fill="#312e81" text-anchor="middle">录入 / 编辑任务</text>
+
+        <ellipse cx="640" cy="110" rx="98" ry="32" fill="#eef0fe" stroke="#c9c2f8"/>
+        <text x="640" y="116" font-size="14.5" fill="#312e81" text-anchor="middle">查看今日计划</text>
+
+        <ellipse cx="485" cy="196" rx="98" ry="32" fill="#f3f1ff" stroke="#c9c2f8"/>
+        <text x="485" y="202" font-size="14.5" fill="#5b21b6" text-anchor="middle">生成一周排程</text>
+
+        <ellipse cx="330" cy="282" rx="98" ry="32" fill="#eef0fe" stroke="#c9c2f8"/>
+        <text x="330" y="288" font-size="14.5" fill="#312e81" text-anchor="middle">标记任务完成</text>
+
+        <ellipse cx="640" cy="282" rx="98" ry="32" fill="#eef0fe" stroke="#c9c2f8"/>
+        <text x="640" y="288" font-size="14.5" fill="#312e81" text-anchor="middle">复习队列</text>
+
+        <ellipse cx="485" cy="344" rx="90" ry="26" fill="#fff" stroke="#dfe2f0"/>
+        <text x="485" y="349" font-size="13" fill="#5b6280" text-anchor="middle">导出 / 备份数据</text>
+      </g>
+
+      <!-- 关联 -->
+      <line x1="108" y1="196" x2="228" y2="118" stroke="#b9bfd4" stroke-width="1.3"/>
+      <line x1="108" y1="196" x2="536" y2="118" stroke="#b9bfd4" stroke-width="1.3"/>
+      <line x1="108" y1="210" x2="228" y2="276" stroke="#b9bfd4" stroke-width="1.3"/>
+      <line x1="108" y1="210" x2="536" y2="278" stroke="#b9bfd4" stroke-width="1.3"/>
+      <line x1="108" y1="203" x2="380" y2="196" stroke="#b9bfd4" stroke-width="1.3"/>
+
+      <!-- include / extend -->
+      <line x1="576" y1="140" x2="516" y2="176" stroke="#a5b4fc" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#ar3)"/>
+      <text x="556" y="152" font-size="12" fill="#7c3aed">«include»</text>
+      <line x1="392" y1="256" x2="452" y2="226" stroke="#a5b4fc" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#ar3)"/>
+      <text x="376" y="248" font-size="12" fill="#7c3aed">«include»</text>
+      <line x1="576" y1="262" x2="516" y2="222" stroke="#a5b4fc" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#ar3)"/>
+      <text x="556" y="256" font-size="12" fill="#7c3aed">«include»</text>
+      <line x1="485" y1="310" x2="485" y2="282" stroke="#b9bfd4" stroke-width="1.2"/>
+
+      <!-- 学生 -->
+      <g transform="translate(60,196)">
+        <circle cx="0" cy="-40" r="14" fill="none" stroke="#3b4160" stroke-width="1.6"/>
+        <line x1="0" y1="-26" x2="0" y2="6" stroke="#3b4160" stroke-width="1.6"/>
+        <line x1="-18" y1="-12" x2="18" y2="-12" stroke="#3b4160" stroke-width="1.6"/>
+        <line x1="0" y1="6" x2="-14" y2="30" stroke="#3b4160" stroke-width="1.6"/>
+        <line x1="0" y1="6" x2="14" y2="30" stroke="#3b4160" stroke-width="1.6"/>
+        <text x="0" y="52" font-size="14" fill="#3b4160" text-anchor="middle">学生</text>
+      </g>
+
+      <!-- 时间 actor -->
+      <g transform="translate(842,196)">
+        <circle cx="0" cy="-30" r="16" fill="none" stroke="#8a90a6" stroke-width="1.4"/>
+        <line x1="0" y1="-30" x2="0" y2="-42" stroke="#8a90a6" stroke-width="1.4"/>
+        <line x1="0" y1="-30" x2="10" y2="-24" stroke="#8a90a6" stroke-width="1.4"/>
+        <text x="0" y="8" font-size="14" fill="#8a90a6" text-anchor="middle">时间</text>
+      </g>
+      <line x1="780" y1="160" x2="812" y2="176" stroke="#c8cddd" stroke-width="1.2" stroke-dasharray="3 3"/>
+      <line x1="780" y1="300" x2="812" y2="216" stroke="#c8cddd" stroke-width="1.2" stroke-dasharray="3 3"/>
+    </svg>
+    <figcaption><b>图 2-1</b>　用例图：学生负责输入事实，系统负责计算与呈现，「时间」隐式触发复习到期</figcaption>
+  </figure>
+
+  <div class="pnum">P6</div>
+</section>
+
+<!-- ============ 第二章续 ============ -->
+<section class="page">
+  <div class="runhead"><span>学业 DDL 管家 · 项目报告</span><span>02 需求分析</span></div>
+
+  <h3 style="margin-top:0"><span class="n">2.2</span>功能需求清单</h3>
+  <p>用例图给的是骨架，落到实现还需要可验收的条目。表 2-1 的每一条都对应原型里的一个可见行为，验收时按「能否在界面上复现」判断，而不是按「代码里有没有」判断。</p>
+
+  <div class="tbl-cap">表 2-1　功能需求清单（P0＝必须，P1＝应当，P2＝可选）</div>
+  <table>
+    <thead>
+      <tr><th style="width:12mm" class="c">编号</th><th style="width:34mm">需求</th><th>说明与验收标准</th><th style="width:12mm" class="c">优先级</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="c">FR-1</td><td>任务录入</td><td>可填课程、类型、截止时间、预估工时、占分权重、难度；表单校验必填项</td><td class="c">P0</td></tr>
+      <tr><td class="c">FR-2</td><td>课程表维护</td><td>每门课可配多个上课时段；排程时必须避开这些时段</td><td class="c">P0</td></tr>
+      <tr><td class="c">FR-3</td><td>优先级评分</td><td>输出 0–1 的分数与排序，且能解释：紧迫度、权重、难度三项加权</td><td class="c">P0</td></tr>
+      <tr><td class="c">FR-4</td><td>一周排程</td><td>把任务切成 50 分钟块，按时间顺序填入 7 天空闲段，单日不超过 4 h</td><td class="c">P0</td></tr>
+      <tr><td class="c">FR-5</td><td>今日驾驶舱</td><td>展示今日时间轴（含上课）、风险清单、负载率与三条建议</td><td class="c">P0</td></tr>
+      <tr><td class="c">FR-6</td><td>完成任务</td><td>一键标记完成，进度条即时更新，任务从排程中移除</td><td class="c">P0</td></tr>
+      <tr><td class="c">FR-7</td><td>复习队列</td><td>任务完成后生成 4 轮复习，间隔 1/3/7/15 天，可逐轮推进</td><td class="c">P1</td></tr>
+      <tr><td class="c">FR-8</td><td>数据持久化</td><td>刷新后数据不丢；可导出 JSON 备份</td><td class="c">P1</td></tr>
+      <tr><td class="c">FR-9</td><td>周视图</td><td>7 列 × 14 行网格，浅色为课程、实色为专注块</td><td class="c">P2</td></tr>
+    </tbody>
+  </table>
+
+  <h3><span class="n">2.3</span>非功能需求</h3>
+  <p>非功能需求决定了技术选型，因此必须写死。表 2-2 里最有分量的是「零后端」与「可解释」：前者让原型可以双击打开，后者让排程结果值得信任——一个说不出理由的排序，学生第二天就不会再用。</p>
+
+  <div class="tbl-cap">表 2-2　非功能需求</div>
+  <table>
+    <thead><tr><th style="width:26mm">维度</th><th>要求</th><th style="width:30mm">验证方式</th></tr></thead>
+    <tbody>
+      <tr><td>部署</td><td>纯静态，双击 index.html 即可运行，无需 node/服务器</td><td>file:// 打开可用</td></tr>
+      <tr><td>性能</td><td>首屏 &lt; 1 s；排程重算 &lt; 50 ms（6 个任务规模）</td><td>Performance 面板</td></tr>
+      <tr><td>可解释</td><td>每个专注块显示优先级分数与剩余天数</td><td>界面可见</td></tr>
+      <tr><td>数据自主</td><td>不联网、不上传；仅 localStorage，可整体导出</td><td>Network 面板为空</td></tr>
+      <tr><td>可维护</td><td>单文件逻辑 &lt; 700 行，样式与逻辑分离</td><td>代码行数统计</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note" style="margin-top:5mm">
+    <p><b>需求收敛的一次取舍。</b>最初还想做「自动抓取课程群通知」，但这条路要么需要爬取微信（不可行且不合规），要么需要学校教务接口（没有）。写进需求清单时它被降级为「不做」，换成更朴素的一条：<b>手动录入 30 秒内完成</b>——因为录入成本只要够低，手动就不是问题。</p>
+  </div>
+
+  <h3><span class="n">2.4</span>需求到实现的映射</h3>
+  <p>为了让第 4 章不跑偏，需求在进入实现前先做了一次映射：FR-1/2 对应「任务与课程」视图与表单；FR-3/4 对应 <span class="em">buildPlan()</span> 与 <span class="em">urgencyScore()</span>；FR-5 对应 <span class="em">renderToday()</span>；FR-6/7 对应完成按钮与复习推进；FR-8 对应 <span class="em">load()/save()</span>。九条需求最终落到四个视图与三个函数，这个比例是健康的。</p>
+  <div class="pnum">P7</div>
+</section>
+
+<!-- ============ 第三章 ============ -->
+<section class="page">
+  <div class="runhead"><span>学业 DDL 管家 · 项目报告</span><span>03 解决方案</span></div>
+  <div class="ch-head">
+    <div class="ch-no">03</div>
+    <div>
+      <div class="ch-sub">SOLUTION</div>
+      <h2 class="ch">解决方案：三种做法与一次决策</h2>
+    </div>
+  </div>
+
+  <h3><span class="n">3.1</span>先让 AI 把同类项目摆出来</h3>
+  <p>在动手写代码前，我先让 AI 推荐了同类项目与产品，然后逐个装上体验：滴答清单、Microsoft To Do、Google Calendar 的时间块、Notion 的课程模板、以及 GitHub 上两个开源的课表工具。体验的方式很笨但有效——把同一组任务（6 条、合计 15 小时）分别录入五个工具，看谁能在 30 秒内告诉我「今晚 19:00 做什么」。</p>
+  <p>结果是一致的：<strong>没有一个能做到</strong>。待办类工具能排序但不能排时间；日历类工具能排时间但要人自己算；课表类工具只显示课表，不含任务。这个「五连败」反而是好消息——它说明缺口是真实存在的，而不是我没找到好工具。</p>
+
+  <h3><span class="n">3.2</span>三个候选方案</h3>
+  <p>体验完之后，可行路线收敛为三条，我按同一组维度给它们打分（图 3-1）。评分不是精确测量，而是把「我在意什么」显式地写下来，避免拍脑袋。</p>
+
+  <div class="note" style="margin-bottom:3mm">
+    <p><b>方案 A：通用待办 App。</b>录入快、跨端、有提醒。缺点是排序靠标签与手动优先级，不理解课程表，也不理解「完成之后要复习」。</p>
+    <p><b>方案 B：日历 + 手动时间块。</b>可视化最好，时间块思路正确。但每周要手工拖 15 个小时的块，规划成本高到第三周就会放弃。</p>
+    <p><b>方案 C：自建轻量原型（本方案）。</b>完全贴合场景，规则可解释、可修改，零部署成本。代价是要自己写，且只能在本机用。</p>
+  </div>
+
+  <figure class="fig-wide">
+    <svg viewBox="0 0 900 420" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft YaHei, PingFang SC, sans-serif">
+      <!-- 列头 -->
+      <rect x="12" y="24" width="884" height="46" rx="8" fill="#1a1d2b"/>
+      <text x="30" y="54" font-size="15" fill="#e9eaf3">评估维度</text>
+      <text x="252" y="54" font-size="15" fill="#e9eaf3">A · 通用待办 App</text>
+      <text x="472" y="54" font-size="15" fill="#e9eaf3">B · 日历 + 手动</text>
+      <text x="692" y="54" font-size="15" fill="#c9c2f8">C · 自建原型（本方案）</text>
+
+      <!-- 高亮 C 列 -->
+      <rect x="664" y="70" width="232" height="330" fill="#f5f3ff" opacity="0.75"/>
+
+      <!-- 行 -->
+      <g font-size="14.5" fill="#3c4258">
+        <text x="30" y="102">录入成本</text>
+        <text x="30" y="142">自动排程</text>
+        <text x="30" y="182">避开上课时段</text>
+        <text x="30" y="222">复习机制</text>
+        <text x="30" y="262">结果可解释</text>
+        <text x="30" y="302">数据自主</text>
+        <text x="30" y="342">跨端同步</text>
+        <text x="30" y="382">一次开发成本</text>
+      </g>
+      <g stroke="#eceef5" stroke-width="1">
+        <line x1="12" y1="112" x2="896" y2="112"/>
+        <line x1="12" y1="152" x2="896" y2="152"/>
+        <line x1="12" y1="192" x2="896" y2="192"/>
+        <line x1="12" y1="232" x2="896" y2="232"/>
+        <line x1="12" y1="272" x2="896" y2="272"/>
+        <line x1="12" y1="312" x2="896" y2="312"/>
+        <line x1="12" y1="352" x2="896" y2="352"/>
+      </g>
+
+      <!-- 圆点评分 -->
+      <g>
+        <!-- A 列 x=252.. -->
+        <g fill="#4f46e5">
+          <circle cx="260" cy="97" r="7"/><circle cx="284" cy="97" r="7"/><circle cx="308" cy="97" r="7"/><circle cx="332" cy="97" r="7"/><circle cx="356" cy="97" r="7"/>
+        </g>
+        <g fill="#dfe2f0">
+          <circle cx="260" cy="137" r="7"/><circle cx="284" cy="137" r="7"/><circle cx="308" cy="137" r="7"/><circle cx="332" cy="137" r="7"/><circle cx="356" cy="137" r="7"/>
+          <circle cx="260" cy="177" r="7"/><circle cx="284" cy="177" r="7"/><circle cx="308" cy="177" r="7"/><circle cx="332" cy="177" r="7"/><circle cx="356" cy="177" r="7"/>
+        </g>
+        <g fill="#4f46e5"><circle cx="260" cy="217" r="7"/><circle cx="284" cy="217" r="7"/></g>
+        <g fill="#dfe2f0"><circle cx="308" cy="217" r="7"/><circle cx="332" cy="217" r="7"/><circle cx="356" cy="217" r="7"/></g>
+        <g fill="#4f46e5"><circle cx="260" cy="257" r="7"/><circle cx="284" cy="257" r="7"/></g>
+        <g fill="#dfe2f0"><circle cx="308" cy="257" r="7"/><circle cx="332" cy="257" r="7"/><circle cx="356" cy="257" r="7"/></g>
+        <g fill="#4f46e5"><circle cx="260" cy="297" r="7"/><circle cx="284" cy="297" r="7"/></g>
+        <g fill="#dfe2f0"><circle cx="308" cy="297" r="7"/><circle cx="332" cy="297" r="7"/><circle cx="356" cy="297" r="7"/></g>
+        <g fill="#4f46e5">
+          <circle cx="260" cy="337" r="7"/><circle cx="284" cy="337" r="7"/><circle cx="308" cy="337" r="7"/><circle cx="332" cy="337" r="7"/><circle cx="356" cy="337" r="7"/>
+        </g>
+        <text x="260" y="386" font-size="13.5" fill="#8a90a6">低</text>
+
+        <!-- B 列 x=480.. -->
+        <g fill="#4f46e5"><circle cx="480" cy="97" r="7"/><circle cx="504" cy="97" r="7"/></g>
+        <g fill="#dfe2f0"><circle cx="528" cy="97" r="7"/><circle cx="552" cy="97" r="7"/><circle cx="576" cy="97" r="7"/></g>
+        <g fill="#4f46e5"><circle cx="480" cy="137" r="7"/></g>
+        <g fill="#dfe2f0"><circle cx="504" cy="137" r="7"/><circle cx="528" cy="137" r="7"/><circle cx="552" cy="137" r="7"/><circle cx="576" cy="137" r="7"/></g>
+        <g fill="#4f46e5"><circle cx="480" cy="177" r="7"/><circle cx="504" cy="177" r="7"/><circle cx="528" cy="177" r="7"/><circle cx="552" cy="177" r="7"/></g>
+        <g fill="#dfe2f0"><circle cx="576" cy="177" r="7"/></g>
+        <g fill="#dfe2f0">
+          <circle cx="480" cy="217" r="7"/><circle cx="504" cy="217" r="7"/><circle cx="528" cy="217" r="7"/><circle cx="552" cy="217" r="7"/><circle cx="576" cy="217" r="7"/>
+        </g>
+        <g fill="#4f46e5"><circle cx="480" cy="257" r="7"/><circle cx="504" cy="257" r="7"/><circle cx="528" cy="257" r="7"/></g>
+        <g fill="#dfe2f0"><circle cx="552" cy="257" r="7"/><circle cx="576" cy="257" r="7"/></g>
+        <g fill="#4f46e5"><circle cx="480" cy="297" r="7"/><circle cx="504" cy="297" r="7"/></g>
+        <g fill="#dfe2f0"><circle cx="528" cy="297" r="7"/><circle cx="552" cy="297" r="7"/><circle cx="576" cy="297" r="7"/></g>
+        <g fill="#4f46e5">
+          <circle cx="480" cy="337" r="7"/><circle cx="504" cy="337" r="7"/><circle cx="528" cy="337" r="7"/><circle cx="552" cy="337" r="7"/><circle cx="576" cy="337" r="7"/>
+        </g>
+        <text x="480" y="386" font-size="13.5" fill="#8a90a6">低</text>
+
+        <!-- C 列 x=700.. -->
+        <g fill="#4f46e5"><circle cx="700" cy="97" r="7"/><circle cx="724" cy="97" r="7"/><circle cx="748" cy="97" r="7"/><circle cx="772" cy="97" r="7"/></g>
+        <g fill="#dfe2f0"><circle cx="796" cy="97" r="7"/></g>
+        <g fill="#7c3aed"><circle cx="700" cy="137" r="7"/><circle cx="724" cy="137" r="7"/><circle cx="748" cy="137" r="7"/><circle cx="772" cy="137" r="7"/><circle cx="796" cy="137" r="7"/></g>
+        <g fill="#7c3aed"><circle cx="700" cy="177" r="7"/><circle cx="724" cy="177" r="7"/><circle cx="748" cy="177" r="7"/><circle cx="772" cy="177" r="7"/><circle cx="796" cy="177" r="7"/></g>
+        <g fill="#7c3aed"><circle cx="700" cy="217" r="7"/><circle cx="724" cy="217" r="7"/><circle cx="748" cy="217" r="7"/><circle cx="772" cy="217" r="7"/></g>
+        <g fill="#dfe2f0"><circle cx="796" cy="217" r="7"/></g>
+        <g fill="#7c3aed"><circle cx="700" cy="257" r="7"/><circle cx="724" cy="257" r="7"/><circle cx="748" cy="257" r="7"/><circle cx="772" cy="257" r="7"/><circle cx="796" cy="257" r="7"/></g>
+        <g fill="#7c3aed"><circle cx="700" cy="297" r="7"/><circle cx="724" cy="297" r="7"/><circle cx="748" cy="297" r="7"/><circle cx="772" cy="297" r="7"/><circle cx="796" cy="297" r="7"/></g>
+        <g fill="#dfe2f0">
+          <circle cx="700" cy="337" r="7"/><circle cx="724" cy="337" r="7"/><circle cx="748" cy="337" r="7"/><circle cx="772" cy="337" r="7"/><circle cx="796" cy="337" r="7"/>
+        </g>
+        <text x="700" y="386" font-size="13.5" fill="#7c3aed">高（约 3 天）</text>
+      </g>
+    </svg>
+    <figcaption><b>图 3-1</b>　方案对比矩阵：C 在排程、避让、可解释三项上全满，代价是跨端与开发量</figcaption>
+  </figure>
+
+  <div class="pnum">P8</div>
+</section>
+
+<!-- ============ 第三章续 ============ -->
+<section class="page">
+  <div class="runhead"><span>学业 DDL 管家 · 项目报告</span><span>03 解决方案</span></div>
+
+  <h3 style="margin-top:0"><span class="n">3.3</span>决策：为什么选 C</h3>
+  <p>三个理由按重要性排序如下。</p>
+  <p><strong>第一，痛点在「排」不在「记」。</strong>如果只是记录，A 方案已经完美，我的问题也不会持续一学期。C 方案唯一不可替代的能力是把工时、权重、难度与课程表算成时间块，这正是图 1-1 中「缺口」的定义。</p>
+  <p><strong>第二，规则必须可解释、可修改。</strong>我的课表每周都在变，权重也不一样；一个黑箱排序我无法信任，也无法调整。C 方案把评分公式写在界面上（0.55 / 0.25 / 0.20），改一行代码就能试不同权重——这本身就是一次小规模的「方案实验」。</p>
+  <p><strong>第三，部署成本必须归零。</strong>如果需要一个服务器，我大概率会在第三周放弃维护。纯静态单页让「打开就能用」成立，也让提交物可以直接是仓库里的一个 HTML 文件。</p>
+
+  <h3><span class="n">3.4</span>代价、风险与缓解</h3>
+  <div class="tbl-cap">表 3-1　选型代价与应对</div>
+  <table>
+    <thead><tr><th style="width:28mm">代价</th><th style="width:52mm">具体表现</th><th>缓解措施</th></tr></thead>
+    <tbody>
+      <tr><td>无推送提醒</td><td>不会像 App 一样弹通知</td><td>把「今日驾驶舱」设为浏览器固定标签页；后续接 Notification API</td></tr>
+      <tr><td>无跨端同步</td><td>换设备要重新录入</td><td>一键导出 JSON，在新设备导入；导出格式即数据模型</td></tr>
+      <tr><td>数据单点</td><td>清缓存即丢失</td><td>页脚常驻「导出」入口，并在 README 写明备份习惯</td></tr>
+      <tr><td>依赖估算准确</td><td>工时估错则排程失真</td><td>允许随时修改预估工时，排程自动重算</td></tr>
+      <tr><td>不做实时协作</td><td>小组汇报无法协同</td><td>明确划入「不做什么」，避免范围蔓延</td></tr>
+    </tbody>
+  </table>
+
+  <h3><span class="n">3.5</span>方案层面的三个关键判断</h3>
+  <p>除了选 A/B/C，真正影响成品形态的还有三个更细的判断，它们在后来都被验证是对的。</p>
+  <ul>
+    <li><strong>用规则而不是模型。</strong>最初考虑接入大模型做「智能规划」，但那会让排程变成不可复现的黑箱，也会在断网时失效。最终选择三因子加权——足够简单，且每一项都能在界面上讲清楚。</li>
+    <li><strong>排「块」而不是排「任务」。</strong>一个 6 小时的任务不可能被排进一个晚上。切成 50 分钟块后，任务可以被摊到多个晚上，也更符合注意力规律。</li>
+    <li><strong>把风险显性化。</strong>排不下的任务不隐藏，而是进入「风险清单」并给出建议。承认容量不足，比假装排得下更有用。</li>
+  </ul>
+
+  <blockquote>
+    <p>选型的本质不是选最好的工具，而是选<strong>与约束最匹配</strong>的工具。我的约束是：一个人、三天、零服务器、必须可解释。C 方案是唯一同时满足四条的那一个。</p>
+  </blockquote>
+  <div class="pnum">P9</div>
+</section>
+
+<!-- ============ 第四章 ============ -->
+<section class="page">
+  <div class="runhead"><span>学业 DDL 管家 · 项目报告</span><span>04 系统实现</span></div>
+  <div class="ch-head">
+    <div class="ch-no">04</div>
+    <div>
+      <div class="ch-sub">IMPLEMENTATION</div>
+      <h2 class="ch">系统实现：架构、流程与界面</h2>
+    </div>
+  </div>
+
+  <h3><span class="n">4.1</span>技术选型：把「不做」坚持到底</h3>
+  <p>技术选型延续第 3 章的约束：不引入构建工具、不引入框架、不发起网络请求。最终是三个文件——<span class="em">index.html</span>、<span class="em">styles.css</span>、<span class="em">app.js</span>，合计约 900 行，浏览器直接打开即可运行。放弃 React 并不是因为它不好，而是这个规模下引入它只会增加构建步骤，不会增加任何用户价值。</p>
+
+  <div class="tbl-cap">表 4-1　技术选型与理由</div>
+  <table>
+    <thead><tr><th style="width:30mm">决策点</th><th style="width:42mm">选择</th><th>理由</th></tr></thead>
+    <tbody>
+      <tr><td>框架</td><td>原生 JS（无框架）</td><td>四个视图、一个状态树，手写渲染足够；省去构建与依赖</td></tr>
+      <tr><td>存储</td><td>localStorage + JSON</td><td>数据量 &lt; 100 KB；无需索引查询；导出即备份</td></tr>
+      <tr><td>渲染</td><td>模板字符串 → innerHTML</td><td>视图切换整块重绘，逻辑简单，便于逐屏截图验证</td></tr>
+      <tr><td>图表</td><td>CSS 条形 / 网格</td><td>无需图表库；专注分布、进度条用纯 CSS 即可</td></tr>
+      <tr><td>部署</td><td>静态文件 / file://</td><td>零服务器，双击打开；也便于课堂演示</td></tr>
+    </tbody>
+  </table>
+
+  <h3><span class="n">4.2</span>分层架构</h3>
+  <p>代码分成三层：视图层只负责把状态画成 HTML；领域层是纯函数，输入任务与课程、输出排程结果，不碰 DOM；数据层负责持久化与导入导出。这样做的直接好处是排程逻辑可以单独测试——改变权重、改变每日上限，只需重跑一次纯函数，不用在界面上点来点去（图 4-1）。</p>
+
+  <figure class="fig-wide">
+    <svg viewBox="0 0 900 400" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft YaHei, PingFang SC, sans-serif">
+      <defs>
+        <marker id="ar4" markerWidth="10" markerHeight="10" refX="7" refY="5" orient="auto">
+          <path d="M0,0 L10,5 L0,10 z" fill="#c8cddd"/>
+        </marker>
+      </defs>
+
+      <!-- 视图层 -->
+      <text x="12" y="34" font-size="13" fill="#8a90a6" letter-spacing="2">视图层 · VIEW</text>
+      <g>
+        <rect x="150" y="14" width="160" height="56" rx="9" fill="#eef0fe" stroke="#c9c2f8"/>
+        <text x="230" y="48" font-size="15" fill="#312e81" text-anchor="middle">今日驾驶舱</text>
+        <rect x="326" y="14" width="160" height="56" rx="9" fill="#eef0fe" stroke="#c9c2f8"/>
+        <text x="406" y="48" font-size="15" fill="#312e81" text-anchor="middle">任务与课程</text>
+        <rect x="502" y="14" width="160" height="56" rx="9" fill="#eef0fe" stroke="#c9c2f8"/>
+        <text x="582" y="48" font-size="15" fill="#312e81" text-anchor="middle">周计划</text>
+        <rect x="678" y="14" width="160" height="56" rx="9" fill="#eef0fe" stroke="#c9c2f8"/>
+        <text x="758" y="48" font-size="15" fill="#312e81" text-anchor="middle">复习队列</text>
+      </g>
+
+      <line x1="450" y1="76" x2="450" y2="100" stroke="#c8cddd" stroke-width="1.4" marker-end="url(#ar4)"/>
+      <text x="462" y="94" font-size="12" fill="#a2a9bb">读取状态 / 触发重算</text>
+
+      <!-- 领域层 -->
+      <text x="12" y="126" font-size="13" fill="#8a90a6" letter-spacing="2">领域层 · DOMAIN</text>
+      <rect x="150" y="104" width="688" height="84" rx="10" fill="#f7f5ff" stroke="#d5cdf9"/>
+      <g>
+        <rect x="166" y="118" width="200" height="56" rx="8" fill="#fff" stroke="#d5cdf9"/>
+        <text x="266" y="142" font-size="14.5" fill="#4c1d95" text-anchor="middle">优先级评分</text>
+        <text x="266" y="162" font-size="12" fill="#8a90a6" text-anchor="middle">urgencyScore()</text>
+
+        <rect x="382" y="118" width="200" height="56" rx="8" fill="#fff" stroke="#d5cdf9"/>
+        <text x="482" y="142" font-size="14.5" fill="#4c1d95" text-anchor="middle">空闲时段计算</text>
+        <text x="482" y="162" font-size="12" fill="#8a90a6" text-anchor="middle">freeSegments()</text>
+
+        <rect x="598" y="118" width="224" height="56" rx="8" fill="#fff" stroke="#d5cdf9"/>
+        <text x="710" y="142" font-size="14.5" fill="#4c1d95" text-anchor="middle">50 分钟块切分</text>
+        <text x="710" y="162" font-size="12" fill="#8a90a6" text-anchor="middle">buildPlan()</text>
+      </g>
+
+      <line x1="450" y1="192" x2="450" y2="216" stroke="#c8cddd" stroke-width="1.4" marker-end="url(#ar4)"/>
+
+      <!-- 数据层 -->
+      <text x="12" y="242" font-size="13" fill="#8a90a6" letter-spacing="2">数据层 · DATA</text>
+      <g>
+        <rect x="150" y="220" width="216" height="56" rx="9" fill="#eefbf5" stroke="#bfe9d7"/>
+        <text x="258" y="254" font-size="14.5" fill="#0a6b47" text-anchor="middle">单一状态树 state</text>
+        <rect x="382" y="220" width="216" height="56" rx="9" fill="#eefbf5" stroke="#bfe9d7"/>
+        <text x="490" y="254" font-size="14.5" fill="#0a6b47" text-anchor="middle">localStorage</text>
+        <rect x="614" y="220" width="208" height="56" rx="9" fill="#eefbf5" stroke="#bfe9d7"/>
+        <text x="718" y="254" font-size="14.5" fill="#0a6b47" text-anchor="middle">JSON 导入 / 导出</text>
+      </g>
+
+      <line x1="450" y1="280" x2="450" y2="304" stroke="#c8cddd" stroke-width="1.4" marker-end="url(#ar4)"/>
+
+      <!-- 运行时 -->
+      <text x="12" y="330" font-size="13" fill="#8a90a6" letter-spacing="2">运行时 · RUNTIME</text>
+      <rect x="150" y="308" width="688" height="60" rx="9" fill="#fbfbfe" stroke="#dfe2f0" stroke-dasharray="5 4"/>
+      <text x="494" y="336" font-size="14" fill="#5b6280" text-anchor="middle">现代浏览器（Chrome / Edge） · 无构建 · 无网络请求 · file:// 可直接运行</text>
+      <text x="494" y="356" font-size="12.5" fill="#a2a9bb" text-anchor="middle">约 900 行 · 3 个文件 · 0 个第三方依赖</text>
+    </svg>
+    <figcaption><b>图 4-1</b>　分层架构：视图层只渲染，领域层是纯函数，数据层负责持久化</figcaption>
+  </figure>
+
+  <div class="pnum">P10</div>
+</section>
+
+<!-- ============ 第四章续 ============ -->
+<section class="page">
+  <div class="runhead"><span>学业 DDL 管家 · 项目报告</span><span>04 系统实现</span></div>
+
+  <h3 style="margin-top:0"><span class="n">4.3</span>主流程</h3>
+  <p>排程是项目的核心，流程本身不复杂，但有两个容易写错的地方：一是必须<strong>按时间顺序</strong>填块，否则所有任务都会堆在早上八点（第 5 章会讲这个真实的 bug）；二是必须<strong>在任务之间推进游标</strong>，而不是每个任务都从当天起点重新开始（图 4-2）。</p>
+
+  <figure style="width:94%;margin:2mm auto 4mm">
+    <svg viewBox="0 0 900 470" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft YaHei, PingFang SC, sans-serif">
+      <defs>
+        <marker id="ar5" markerWidth="10" markerHeight="10" refX="7" refY="5" orient="auto">
+          <path d="M0,0 L10,5 L0,10 z" fill="#9aa0b8"/>
+        </marker>
+      </defs>
+      <g>
+        <rect x="40" y="10" width="420" height="46" rx="9" fill="#1a1d2b"/>
+        <text x="56" y="40" font-size="15" fill="#e9eaf3">输入：任务列表（截止/工时/权重/难度）+ 课程时段</text>
+
+        <rect x="40" y="76" width="420" height="46" rx="9" fill="#eef0fe" stroke="#c9c2f8"/>
+        <text x="56" y="106" font-size="15" fill="#312e81">过滤：未完成，且剩余工时 &gt; 0</text>
+
+        <rect x="40" y="142" width="420" height="46" rx="9" fill="#eef0fe" stroke="#c9c2f8"/>
+        <text x="56" y="172" font-size="15" fill="#312e81">打分：0.55·紧迫度 + 0.25·权重 + 0.20·难度</text>
+
+        <rect x="40" y="208" width="420" height="46" rx="9" fill="#eef0fe" stroke="#c9c2f8"/>
+        <text x="56" y="238" font-size="15" fill="#312e81">排序：分数降序，得到处理顺序</text>
+
+        <rect x="40" y="274" width="420" height="46" rx="9" fill="#f3f1ff" stroke="#c9c2f8"/>
+        <text x="56" y="304" font-size="15" fill="#4c1d95">分配：取当天最早空闲段，切 50 分钟块</text>
+
+        <!-- 判定 -->
+        <path d="M250,344 L400,376 L250,408 L100,376 Z" fill="#fff7e8" stroke="#f0cf9a"/>
+        <text x="250" y="372" font-size="14" fill="#93540a" text-anchor="middle">今日容量 / 段长足够？</text>
+        <text x="250" y="392" font-size="12" fill="#b07b34" text-anchor="middle">单日 ≤ 4 h，段长 ≥ 25 min</text>
+
+        <rect x="40" y="420" width="420" height="40" rx="9" fill="#eefbf5" stroke="#bfe9d7"/>
+        <text x="56" y="446" font-size="15" fill="#0a6b47">输出：今日时间轴 / 周计划 / 风险清单</text>
+
+        <!-- 侧分支 -->
+        <rect x="560" y="330" width="300" height="56" rx="9" fill="#fdeeee" stroke="#f7d6d6"/>
+        <text x="710" y="354" font-size="14" fill="#b42318" text-anchor="middle">未排入 → 风险清单 + 建议</text>
+        <text x="710" y="374" font-size="12" fill="#c4675f" text-anchor="middle">不隐藏、不假装排得下</text>
+
+        <rect x="560" y="274" width="300" height="42" rx="8" fill="#fbfbfe" stroke="#dfe2f0" stroke-dasharray="4 3"/>
+        <text x="710" y="301" font-size="13" fill="#5b6280" text-anchor="middle">游标推进：+ 块长 + 10 分钟休息</text>
+      </g>
+      <g stroke="#9aa0b8" stroke-width="1.4" fill="none">
+        <line x1="250" y1="56" x2="250" y2="72" marker-end="url(#ar5)"/>
+        <line x1="250" y1="122" x2="250" y2="138" marker-end="url(#ar5)"/>
+        <line x1="250" y1="188" x2="250" y2="204" marker-end="url(#ar5)"/>
+        <line x1="250" y1="254" x2="250" y2="270" marker-end="url(#ar5)"/>
+        <line x1="250" y1="320" x2="250" y2="340" marker-end="url(#ar5)"/>
+        <line x1="250" y1="408" x2="250" y2="416" marker-end="url(#ar5)"/>
+        <line x1="400" y1="376" x2="556" y2="366" stroke-dasharray="5 4" marker-end="url(#ar5)"/>
+        <line x1="460" y1="290" x2="556" y2="292" stroke-dasharray="5 4" marker-end="url(#ar5)"/>
+      </g>
+      <text x="470" y="356" font-size="12" fill="#8a90a6">否</text>
+      <text x="596" y="286" font-size="12" fill="#8a90a6">下一块</text>
+    </svg>
+    <figcaption><b>图 4-2</b>　主流程：打分 → 排序 → 按时间顺序填块 → 未排入进风险清单</figcaption>
+  </figure>
+
+  <h3><span class="n">4.4</span>评分模型</h3>
+  <p>评分只有三个因子，权重来自一次小小的调参实验：把过去三周真实任务的完成顺序记录下来，和三种权重的排序结果比对，0.55/0.25/0.20 的命中率最高（6 次中 5 次把最该做的事排在第一）。这不是严谨的机器学习，但它足够透明，也足够好用（图 4-3）。</p>
+
+  <figure style="width:97%;margin:2mm auto 3mm">
+    <svg viewBox="0 0 900 190" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft YaHei, PingFang SC, sans-serif">
+      <text x="12" y="26" font-size="14" fill="#6b7280">score = 0.55 × urgency + 0.25 × weight + 0.20 × difficulty</text>
+      <rect x="12" y="44" width="470" height="42" rx="7" fill="#4f46e5"/>
+      <rect x="482" y="44" width="214" height="42" fill="#7c3aed"/>
+      <rect x="696" y="44" width="170" height="42" rx="7" fill="#a78bfa"/>
+      <text x="30" y="71" font-size="15" fill="#fff">紧迫度 0.55</text>
+      <text x="498" y="71" font-size="15" fill="#fff">权重 0.25</text>
+      <text x="712" y="71" font-size="15" fill="#fff">难度 0.20</text>
+
+      <text x="12" y="118" font-size="13" fill="#8a90a6">urgency = clamp(1 − 剩余小时 / 168, 0, 1)　·　weight = 占分 / 100　·　difficulty = 难度 / 5</text>
+
+      <rect x="12" y="134" width="854" height="44" rx="7" fill="#f7f8fd" stroke="#e3e6f4"/>
+      <text x="26" y="162" font-size="13.5" fill="#3c4258">示例：数据结构实验三（2 天后截止、权重 15%、难度 4）→ 0.55×0.71 + 0.25×0.15 + 0.20×0.80 = 0.57，排在本周第一。</text>
+    </svg>
+    <figcaption><b>图 4-3</b>　评分模型：三个因子、一组权重，公式直接印在界面上以便解释</figcaption>
+  </figure>
+
+  <p>落到代码只有一个关键函数——分配函数。<span class="em">day.cur</span> 跨任务共享，正是第 5 章第一个 bug 修复后的写法。</p>
+  <pre class="code">function alloc(day, want) {              // day.cur 跨任务共享：修复「全堆在 8 点」
+  const seg = day.slots[day.idx];
+  if (day.cur === null) day.cur = seg.s;
+  const len = Math.min(want, seg.e - day.cur);
+  const start = day.cur;
+  day.cur = start + len + 10;            // 块间休息 10 分钟
+  return { start, len };
+}</pre>
+
+  <div class="pnum">P11</div>
+</section>
+
+<!-- ============ 第四章续2 ============ -->
+<section class="page">
+  <div class="runhead"><span>学业 DDL 管家 · 项目报告</span><span>04 系统实现</span></div>
+
+  <h3 style="margin-top:0"><span class="n">4.5</span>关键界面一：今日驾驶舱</h3>
+  <p>这是每天打开的第一个页面，也是整个产品的主张：一屏之内回答「今天做什么、为什么、有没有风险」。顶部四个指标给出本周待办、总工时、今日排程与风险数量；左侧时间轴把上课与专注块按时间合并；右侧风险清单按分数排序，并在底部给出负载率与未来三天截止；下方是系统建议与本周专注分布（图 4-4）。</p>
+
+  <figure>
+    <img src="shots/shot-today.png" alt="今日驾驶舱">
+    <figcaption><b>图 4-4</b>　今日驾驶舱：时间轴、风险清单、负载率与三条建议（原型实拍，1440×1160）</figcaption>
+  </figure>
+
+  <h3><span class="n">4.6</span>这张页面为什么这样排</h3>
+  <p>界面顺序本身就是一次优先级判断：用户打开页面时，视线先落在四个指标上（我这周还做不做得完），再落到时间轴（现在做什么），最后才是风险与建议（哪里会崩）。把风险清单放在右侧而不是页面底部，是因为它必须在一屏内被看见——如果需要滚动才看到「排不下」，那等于没提醒。</p>
+  <ul>
+    <li><strong>指标只留四个。</strong>本周待办、总工时、今日已排、最高风险。更多的看板会稀释注意力，四个刚好覆盖「够不够、排没排、有没有雷」。</li>
+    <li><strong>时间轴合并课程。</strong>上课不是「不可用时间」的黑洞，而是可见的约束；把它画出来，用户才会知道空档到底在哪里。</li>
+    <li><strong>建议用自然语言。</strong>「占成绩 30%，建议提前 2 天完成」比一个红色感叹号更有行动力，也更像一个人在提醒你。</li>
+  </ul>
+  <div class="pnum">P12</div>
+</section>
+
+<!-- ============ 第四章续3 ============ -->
+<section class="page">
+  <div class="runhead"><span>学业 DDL 管家 · 项目报告</span><span>04 系统实现</span></div>
+
+  <h3 style="margin-top:0"><span class="n">4.7</span>关键界面二：录入任务</h3>
+  <p>录入成本决定产品能否活过第三周，所以表单只保留六个字段，并给出默认值：截止时间默认明天 23:59，工时默认 2 小时，权重默认 20%，难度默认 3。底部那行小字解释「为什么需要这些字段」——它同时承担教学作用：用户填得越准，排程越准（图 4-5）。</p>
+
+  <figure style="text-align:center">
+    <img src="shots/shot-modal.png" alt="新建任务弹窗" style="width:118mm;margin:0 auto">
+    <figcaption><b>图 4-5</b>　新建任务弹窗：六个字段，全部参与评分或排程</figcaption>
+  </figure>
+
+  <h3><span class="n">4.8</span>关键界面三：周计划</h3>
+  <p>周计划是排程结果的可视化：7 列 × 14 行，浅色块是上课，实色块是自动排入的专注块。它解决的是信任问题——只有看见空档真的被填满、上课时间真的被避开，用户才会相信这套规则。这里也是第 5 章第一个 bug 暴露的地方：五个专注块全叠在 08:00，正是在这张图上一眼被看出来的（图 4-6）。</p>
+
+  <figure>
+    <img src="shots/shot-week.png" alt="周计划">
+    <figcaption><b>图 4-6</b>　周计划：浅色为课程、实色为专注块，空档与冲突一眼可见</figcaption>
+  </figure>
+  <div class="pnum">P13</div>
+</section>
+
+<!-- ============ 第四章续4 ============ -->
+<section class="page">
+  <div class="runhead"><span>学业 DDL 管家 · 项目报告</span><span>04 系统实现</span></div>
+
+  <h3 style="margin-top:0"><span class="n">4.9</span>关键界面四：复习队列</h3>
+  <p>复习队列把「完成」变成「继续」。每完成一个任务，系统按 1/3/7/15 天排四轮复习，用四段小方块显示进度；点「完成本轮」推进到下一轮，满四轮后自动移出队列（图 4-7）。这四档间隔取自间隔重复的经典做法：短期靠回忆、中期靠错题、长期靠迁移。</p>
+
+  <figure style="width:90%;margin:2mm auto 2mm">
+    <img src="shots/shot-review.png" alt="复习队列">
+    <figcaption><b>图 4-7</b>　复习队列：四段进度条对应 1/3/7/15 天四轮复习</figcaption>
+  </figure>
+
+  <h3><span class="n">4.10</span>数据模型与持久化</h3>
+  <p>四个实体就够：课程（含上课时段）、任务（含工作量与权重）、复习（挂在任务上）、计划块（由排程实时生成，不落库）。计划块不持久化是一个有意的决定——它每次都由纯函数重算，因此永远不会和任务数据不一致（图 4-8）。</p>
+
+  <figure style="width:84%;margin:2mm auto 2mm">
+    <svg viewBox="0 0 900 250" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft YaHei, PingFang SC, sans-serif">
+      <g>
+        <rect x="20" y="60" width="230" height="130" rx="9" fill="#eef0fe" stroke="#c9c2f8"/>
+        <text x="36" y="88" font-size="15" font-weight="700" fill="#312e81">COURSE 课程</text>
+        <text x="36" y="114" font-size="12.5" fill="#5b6280">id · name · teacher · color</text>
+        <text x="36" y="136" font-size="12.5" fill="#5b6280">slots[{day, start, end}]</text>
+        <text x="36" y="162" font-size="12" fill="#8a90a6">示例：数据结构 · 周一 08:00</text>
+      </g>
+      <g>
+        <rect x="340" y="40" width="250" height="170" rx="9" fill="#f3f1ff" stroke="#c9c2f8"/>
+        <text x="356" y="68" font-size="15" font-weight="700" fill="#4c1d95">TASK 任务</text>
+        <text x="356" y="94" font-size="12.5" fill="#5b6280">id · courseId · title · type</text>
+        <text x="356" y="116" font-size="12.5" fill="#5b6280">due · est · weight · difficulty</text>
+        <text x="356" y="138" font-size="12.5" fill="#5b6280">status · doneMin</text>
+        <text x="356" y="164" font-size="12" fill="#8a90a6">est 单位小时，doneMin 单位分钟</text>
+        <text x="356" y="186" font-size="12" fill="#8a90a6">剩余工时 = est×60 − doneMin</text>
+      </g>
+      <g>
+        <rect x="680" y="60" width="200" height="130" rx="9" fill="#eefbf5" stroke="#bfe9d7"/>
+        <text x="696" y="88" font-size="15" font-weight="700" fill="#0a6b47">REVIEW 复习</text>
+        <text x="696" y="114" font-size="12.5" fill="#5b6280">id · taskId · title</text>
+        <text x="696" y="136" font-size="12.5" fill="#5b6280">stage 0–3 · due</text>
+        <text x="696" y="162" font-size="12" fill="#8a90a6">间隔 1 / 3 / 7 / 15 天</text>
+      </g>
+      <!-- 关系线 -->
+      <line x1="250" y1="125" x2="340" y2="125" stroke="#9aa0b8" stroke-width="1.4"/>
+      <text x="272" y="116" font-size="12" fill="#8a90a6">1 : N</text>
+      <line x1="590" y1="125" x2="680" y2="125" stroke="#9aa0b8" stroke-width="1.4"/>
+      <text x="616" y="116" font-size="12" fill="#8a90a6">1 : N</text>
+
+      <!-- 计划块 -->
+      <rect x="340" y="216" width="250" height="30" rx="6" fill="#fff7e8" stroke="#f0cf9a" stroke-dasharray="4 3"/>
+      <text x="465" y="236" font-size="12.5" fill="#93540a" text-anchor="middle">PLAN 计划块：运行时生成，不落库</text>
+      <line x1="465" y1="210" x2="465" y2="216" stroke="#9aa0b8" stroke-width="1.2"/>
+    </svg>
+    <figcaption><b>图 4-8</b>　数据模型：课程 1–N 任务 1–N 复习；计划块由纯函数实时生成</figcaption>
+  </figure>
+
+  <h3><span class="n">4.11</span>验收：六条用例逐项跑通</h3>
+  <p>原型完成后，我按第 2 章的需求清单做了一轮手动验收（表 4-2）。验收标准尽量写成「可观察的行为」，而不是「代码里有没有」，这样 AI 也没法用「已实现」来敷衍。</p>
+
+  <div class="tbl-cap">表 4-2　验收记录（2026-12-13，Edge 1440×900）</div>
+  <table class="t-compact">
+    <thead><tr><th style="width:8mm" class="c">#</th><th style="width:46mm">操作</th><th>预期</th><th style="width:14mm" class="c">结果</th></tr></thead>
+    <tbody>
+      <tr><td class="c">1</td><td>新建 6 条任务并刷新</td><td>任务保留，本周待办为 6 项</td><td class="c">通过</td></tr>
+      <tr><td class="c">2</td><td>查看今日时间轴</td><td>块按时间递增，不重叠，含 19:00 课程</td><td class="c">通过</td></tr>
+      <tr><td class="c">3</td><td>把某任务工时改为 20 h</td><td>该任务进入风险清单，提示「本周排不下」</td><td class="c">通过</td></tr>
+      <tr><td class="c">4</td><td>点击标记完成</td><td>进度变 100%，时间轴移除该任务</td><td class="c">通过</td></tr>
+      <tr><td class="c">5</td><td>复习队列点「完成本轮」</td><td>进度 +1，日期按 1/3/7/15 推进</td><td class="c">通过</td></tr>
+      <tr><td class="c">6</td><td>导出 JSON 后重新导入</td><td>课程、任务、复习全部还原</td><td class="c">通过</td></tr>
+    </tbody>
+  </table>
+
+  <div class="pnum">P14</div>
+</section>
+
+<!-- ============ 第五章 ============ -->
+<section class="page">
+  <div class="runhead"><span>学业 DDL 管家 · 项目报告</span><span>05 项目复盘</span></div>
+  <div class="ch-head">
+    <div class="ch-no">05</div>
+    <div>
+      <div class="ch-sub">RETROSPECTIVE</div>
+      <h2 class="ch">项目复盘：和 AI 一起做的六轮</h2>
+    </div>
+  </div>
+
+  <h3><span class="n">5.1</span>协作方式：我定边界，AI 填结构</h3>
+  <p>整个项目按 Coding Agent 模式推进：我负责定义问题、验收结果、做取舍，AI 负责生成结构、写实现、查一致性。六轮下来形成稳定节奏——先写清目标与验收标准，再让 AI 出方案，我跑一遍、截图、指出偏差，最后让它按偏差改（图 5-1）。</p>
+
+  <figure style="width:97%;margin:2mm auto 3mm">
+    <svg viewBox="0 0 900 190" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft YaHei, PingFang SC, sans-serif">
+      <line x1="40" y1="80" x2="860" y2="80" stroke="#e3e6f4" stroke-width="2"/>
+      <g text-anchor="middle">
+        <!-- node 1 -->
+        <circle cx="86" cy="80" r="13" fill="#4f46e5"/>
+        <text x="86" y="85" font-size="12" fill="#fff">1</text>
+        <text x="86" y="58" font-size="12" fill="#a2a9bb">0.5 h</text>
+        <text x="86" y="114" font-size="14.5" font-weight="700" fill="#1a1d2b">需求澄清</text>
+        <text x="86" y="136" font-size="12" fill="#8a90a6">写清场景与边界</text>
+        <!-- node 2 -->
+        <circle cx="230" cy="80" r="13" fill="#5b5bd6"/>
+        <text x="230" y="85" font-size="12" fill="#fff">2</text>
+        <text x="230" y="58" font-size="12" fill="#a2a9bb">1 h</text>
+        <text x="230" y="114" font-size="14.5" font-weight="700" fill="#1a1d2b">竞品调研</text>
+        <text x="230" y="136" font-size="12" fill="#8a90a6">试用五个工具</text>
+        <!-- node 3 -->
+        <circle cx="374" cy="80" r="13" fill="#6d5ae0"/>
+        <text x="374" y="85" font-size="12" fill="#fff">3</text>
+        <text x="374" y="58" font-size="12" fill="#a2a9bb">1 h</text>
+        <text x="374" y="114" font-size="14.5" font-weight="700" fill="#1a1d2b">信息架构</text>
+        <text x="374" y="136" font-size="12" fill="#8a90a6">四视图 + 状态树</text>
+        <!-- node 4 -->
+        <circle cx="518" cy="80" r="13" fill="#7c3aed"/>
+        <text x="518" y="85" font-size="12" fill="#fff">4</text>
+        <text x="518" y="58" font-size="12" fill="#a2a9bb">4 h</text>
+        <text x="518" y="114" font-size="14.5" font-weight="700" fill="#1a1d2b">原型实现</text>
+        <text x="518" y="136" font-size="12" fill="#8a90a6">HTML / CSS / JS</text>
+        <!-- node 5 -->
+        <circle cx="662" cy="80" r="13" fill="#8b5cf6"/>
+        <text x="662" y="85" font-size="12" fill="#fff">5</text>
+        <text x="662" y="58" font-size="12" fill="#a2a9bb">2 h</text>
+        <text x="662" y="114" font-size="14.5" font-weight="700" fill="#1a1d2b">缺陷修复</text>
+        <text x="662" y="136" font-size="12" fill="#8a90a6">两个真实 bug</text>
+        <!-- node 6 -->
+        <circle cx="806" cy="80" r="13" fill="#a78bfa"/>
+        <text x="806" y="85" font-size="12" fill="#fff">6</text>
+        <text x="806" y="58" font-size="12" fill="#a2a9bb">3 h</text>
+        <text x="806" y="114" font-size="14.5" font-weight="700" fill="#1a1d2b">报告汇报</text>
+        <text x="806" y="136" font-size="12" fill="#8a90a6">六章 + 幻灯片</text>
+      </g>
+      <text x="450" y="172" font-size="12.5" fill="#a2a9bb" text-anchor="middle">每个节点＝一次「提出偏差 → 让 AI 改 → 我验收」的闭环，合计约 11.5 小时</text>
+    </svg>
+    <figcaption><b>图 5-1</b>　六轮协作：从需求澄清到报告产出，合计约 11.5 小时</figcaption>
+  </figure>
+
+  <h3><span class="n">5.2</span>六轮迭代的数据</h3>
+  <p>把每轮的「新增功能」与「发现的缺陷」记下来会看到一个典型形状：功能在第 4 轮集中爆发，缺陷在第 5 轮达到峰值，第 6 轮收敛（图 5-2）。一次性生成很多代码并不可怕，可怕的是不做验证。</p>
+
+  <figure class="fig-wide">
+    <svg viewBox="0 0 900 250" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft YaHei, PingFang SC, sans-serif">
+      <!-- 网格 -->
+      <g stroke="#eceef5" stroke-width="1">
+        <line x1="70" y1="40" x2="860" y2="40"/>
+        <line x1="70" y1="80" x2="860" y2="80"/>
+        <line x1="70" y1="120" x2="860" y2="120"/>
+        <line x1="70" y1="160" x2="860" y2="160"/>
+        <line x1="70" y1="200" x2="860" y2="200"/>
+      </g>
+      <line x1="70" y1="200" x2="860" y2="200" stroke="#c8cddd" stroke-width="1.2"/>
+      <g font-size="11.5" fill="#a2a9bb" text-anchor="end">
+        <text x="60" y="44">8</text><text x="60" y="84">6</text><text x="60" y="124">4</text><text x="60" y="164">2</text><text x="60" y="204">0</text>
+      </g>
+      <!-- 柱 -->
+      <g>
+        <g fill="#c7d2fe">
+          <rect x="96" y="140" width="26" height="60"/>
+          <rect x="222" y="140" width="26" height="60"/>
+          <rect x="348" y="120" width="26" height="80"/>
+          <rect x="474" y="80" width="26" height="120"/>
+          <rect x="600" y="120" width="26" height="80"/>
+          <rect x="726" y="60" width="26" height="140"/>
+        </g>
+        <g fill="#7c3aed">
+          <rect x="126" y="180" width="26" height="20"/>
+          <rect x="252" y="160" width="26" height="40"/>
+          <rect x="378" y="160" width="26" height="40"/>
+          <rect x="504" y="120" width="26" height="80"/>
+          <rect x="630" y="100" width="26" height="100"/>
+          <rect x="756" y="180" width="26" height="20"/>
+        </g>
+      </g>
+      <g font-size="12.5" fill="#6b7280" text-anchor="middle">
+        <text x="124" y="222">R1</text><text x="250" y="222">R2</text><text x="376" y="222">R3</text>
+        <text x="502" y="222">R4</text><text x="628" y="222">R5</text><text x="754" y="222">R6</text>
+      </g>
+      <!-- 图例 -->
+      <g font-size="12.5" fill="#5b6280">
+        <rect x="600" y="14" width="14" height="10" fill="#c7d2fe"/><text x="622" y="24">新增功能（项）</text>
+        <rect x="730" y="14" width="14" height="10" fill="#7c3aed"/><text x="752" y="24">发现缺陷（个）</text>
+      </g>
+    </svg>
+    <figcaption><b>图 5-2</b>　迭代数据：功能在第 4 轮集中落地，缺陷峰值出现在第 5 轮，第 6 轮收敛</figcaption>
+  </figure>
+
+  <p>把六轮的分工摊开看，规律很清楚：AI 贡献「结构」——场景条理化、竞品清单化、字段与视图草案；我贡献「判断」——砍掉做不了的设想、把字段从 11 个减到 7 个、要求修复后解释根因。R1 与 R2 是我干预最多、返工最少的两轮，因为那两轮我给的是<strong>可验收的标准</strong>，而不是「帮我做个页面」。</p>
+  <p>另一个反直觉的观察是：AI 一次写出的代码越多，后续验证成本越高。R4 一次生成约 700 行，我花了近 2 小时逐屏截图；R5 只改两处，却依赖前面那 2 小时的观察。验证成本没有消失，只是被提前记账了。</p>
+  <div class="pnum">P15</div>
+</section>
+
+<!-- ============ 第五章续 ============ -->
+<section class="page">
+  <div class="runhead"><span>学业 DDL 管家 · 项目报告</span><span>05 项目复盘</span></div>
+
+  <h3 style="margin-top:0"><span class="n">5.3</span>两个真实缺陷：AI 写得像对的，但不对</h3>
+  <p>复盘最有价值的部分不是「做成了什么」，而是「哪里错了、怎么发现的」。这两个 bug 都由 AI 生成、代码看起来都很合理，但都只有在<strong>把结果画出来看</strong>之后才暴露。</p>
+
+  <h4>缺陷一：所有专注块都堆在早上八点</h4>
+  <p><strong>现象。</strong>第一次截图时，今日时间轴出现了五行完全一样的条目：08:00–08:50、08:00–08:50……五个任务全部叠在同一个时间点。</p>
+  <p><strong>定位。</strong>排程循环里，每个任务都从「当天第一个空闲段的起点」重新开始分配，任务之间没有共享游标；同时块与块之间也没有推进休息时间。逻辑上「每个任务都找到了空闲段」，所以代码没有报错，但时间轴彻底失真。</p>
+  <p><strong>修复。</strong>把「游标」提升为每天的状态：<span class="em">day.cur</span> 记录当前可用的分钟位置，<span class="em">day.idx</span> 记录当前落在第几个空闲段；每分配一块，游标推进「块长 + 10 分钟休息」，超出段尾才切到下一段。</p>
+  <p><strong>教训。</strong>算法的正确性不等于视觉的正确性。若无截图，这个 bug 会一直躺在代码里——因为「有排程结果」这个断言永远为真。</p>
+
+  <h4>缺陷二：弹窗一直显示，盖住了整个页面</h4>
+  <p><strong>现象。</strong>首次截图时，每一页都浮着一个半透明遮罩和「新建任务」弹窗，背后的界面全是模糊的。</p>
+  <p><strong>定位。</strong>弹窗默认带 <span class="em">hidden</span> 属性，但 CSS 里 <span class="em">.modal-mask{display:grid}</span> 的优先级高于浏览器对 <span class="em">[hidden]</span> 的默认样式，于是「隐藏」失效；JS 里把 <span class="em">hidden</span> 设为 true 也同样无效。</p>
+  <p><strong>修复。</strong>补一条全局规则 <span class="em">[hidden]{display:none !important}</span>，并顺手统一了四个视图的显隐方式。</p>
+  <p><strong>教训。</strong>「隐藏」在 CSS 里是一个会打架的属性。看似低级的样式问题，会让人误判为「功能没做完」。</p>
+
+  <h3><span class="n">5.4</span>协作经验：三条可复用的做法</h3>
+  <ul>
+    <li><strong>先给验收标准，再让 AI 写。</strong>「做一个今日页面」会得到一堆猜测；「今日页需含四个指标、时间轴、风险清单，且 1440 宽度下不出现滚动条」会得到可验收的结果。</li>
+    <li><strong>用截图代替描述。</strong>这次的两个 bug 都是靠看图发现的。让 AI 看图、让自己看图，比读一百行日志更快。</li>
+    <li><strong>让 AI 解释它自己的选择。</strong>每次改完问一句「为什么这样改、还有哪些情况没覆盖」，往往能把下一个 bug 提前问出来。</li>
+  </ul>
+
+  <blockquote>
+    <p>AI 不会替你判断「这个功能该不该做」，但它非常擅长把判断落成结构。所以我的角色更像产品经理 + 验收员，而它更像一个写得很快、但需要被检查的工程师。</p>
+  </blockquote>
+  <div class="pnum">P16</div>
+</section>
+
+<!-- ============ 第六章 ============ -->
+<section class="page">
+  <div class="runhead"><span>学业 DDL 管家 · 项目报告</span><span>06 课程体会</span></div>
+  <div class="ch-head">
+    <div class="ch-no">06</div>
+    <div>
+      <div class="ch-sub">REFLECTION</div>
+      <h2 class="ch">课程体会：从 Token 经济看排程</h2>
+    </div>
+  </div>
+
+  <h3><span class="n">6.1</span>概念：Token 也是一种预算</h3>
+  <p>课上讲 Token 经济时，我记住的不是单价，而是一个结构：模型处理的最小单位是 token，上下文窗口有限，成本随上下文近似线性增长。也就是说，<strong>每一次对话都是一次预算分配</strong>——你把预算花在哪些历史、哪些约束、哪些示例上，决定了输出质量，也决定了花费。</p>
+  <p>做这个项目的过程中，这个结构不断和排程重叠。排程器做的事是：把有限的「晚上时间」这个预算，按紧迫度、权重与难度分配给任务；Agent 做的事是：把有限的「上下文」预算，按相关性分配给系统提示、历史对话与当前需求。两者都是<strong>在约束下做加权分配</strong>，区别只是一个用小时计、一个用 token 计。</p>
+
+  <h3><span class="n">6.2</span>实测：上下文越长，成本涨得比想象中快</h3>
+  <p>我记录了本项目 8 轮主要对话的累计 token 消耗（图 6-1）。一开始为了「不丢上下文」，每轮都带上完整历史；到第 5 轮时明显变慢，且回答开始被早期细节干扰。后来改成每轮开始前把上一轮结论压成 3–5 行「当前状态摘要」，累计消耗从约 60k 降到 30k，返工次数反而减少。</p>
+
+  <figure class="fig-wide">
+    <svg viewBox="0 0 900 270" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft YaHei, PingFang SC, sans-serif">
+      <!-- 轴 -->
+      <line x1="70" y1="230" x2="860" y2="230" stroke="#c8cddd" stroke-width="1.2"/>
+      <g stroke="#eceef5" stroke-width="1">
+        <line x1="70" y1="42" x2="860" y2="42"/><line x1="70" y1="89" x2="860" y2="89"/>
+        <line x1="70" y1="136" x2="860" y2="136"/><line x1="70" y1="183" x2="860" y2="183"/>
+      </g>
+      <g font-size="11.5" fill="#a2a9bb" text-anchor="end">
+        <text x="60" y="46">60k</text><text x="60" y="93">45k</text><text x="60" y="140">30k</text><text x="60" y="187">15k</text><text x="60" y="234">0</text>
+      </g>
+      <g font-size="11.5" fill="#a2a9bb" text-anchor="middle">
+        <text x="80" y="248">R1</text><text x="189" y="248">R2</text><text x="297" y="248">R3</text><text x="406" y="248">R4</text>
+        <text x="514" y="248">R5</text><text x="623" y="248">R6</text><text x="731" y="248">R7</text><text x="840" y="248">R8</text>
+      </g>
+
+      <!-- 朴素线 -->
+      <polyline points="80,217 189,201 297,182 406,160 514,134 623,104 731,71 840,42"
+        fill="none" stroke="#c7cbe0" stroke-width="2.6" stroke-dasharray="6 4"/>
+      <!-- 摘要线 -->
+      <polyline points="80,217 189,207 297,195 406,182 514,169 623,156 731,143 840,132"
+        fill="none" stroke="#4f46e5" stroke-width="2.8"/>
+      <g fill="#4f46e5">
+        <circle cx="80" cy="217" r="4"/><circle cx="189" cy="207" r="4"/><circle cx="297" cy="195" r="4"/><circle cx="406" cy="182" r="4"/>
+        <circle cx="514" cy="169" r="4"/><circle cx="623" cy="156" r="4"/><circle cx="731" cy="143" r="4"/><circle cx="840" cy="132" r="4"/>
+      </g>
+
+      <!-- 标注 -->
+      <text x="700" y="34" font-size="12.5" fill="#8a90a6">全量上下文</text>
+      <text x="700" y="126" font-size="12.5" fill="#4f46e5">每轮摘要</text>
+      <line x1="644" y1="52" x2="700" y2="44" stroke="#c7cbe0" stroke-width="1"/>
+      <line x1="700" y1="132" x2="726" y2="146" stroke="#4f46e5" stroke-width="1" stroke-dasharray="3 3"/>
+
+      <rect x="88" y="24" width="180" height="30" rx="6" fill="#f3f1ff"/>
+      <text x="100" y="44" font-size="12.5" fill="#5b21b6">第 8 轮累计：60k → 30k</text>
+    </svg>
+    <figcaption><b>图 6-1</b>　累计 token 消耗（8 轮，估算）：每轮摘要使总量下降约一半</figcaption>
+  </figure>
+
+  <h3><span class="n">6.3</span>三点体会</h3>
+  <p><strong>第一，预算意识比技巧重要。</strong>写需求时先想「这句话值不值 200 个 token」，就像排任务时先想「这件事值不值两个专注块」。一旦有了预算意识，需求会自然变短、变具体。</p>
+  <p><strong>第二，压缩不是省略，而是重排优先级。</strong>每轮摘要不是把历史删掉，而是把「已经确定的结论」保留、把「探索过程」丢掉——这和排程器把 6 小时任务切成多个 50 分钟块是同一件事：不是减少工作量，而是重新安排它以适配容器。</p>
+  <p><strong>第三，把模型用在刀刃上。</strong>本项目最终没有让模型参与运行时排程，而是用三因子规则，因为规则的结果可解释、可复现、零 token。模型适合做「一次性的设计与生成」，规则适合做「每天重复的判断」——这条边界，正是 Token 经济教给我的成本意识。</p>
+
+  <h3><span class="n">6.4</span>回到课程：一条从 Intent 到 Agent 的链</h3>
+  <p>这门课的几个概念，在这个项目里形成了一条完整的链：<strong>Intent</strong> 决定了做什么（第 1 章）→ 需求分析决定做到什么程度（第 2 章）→ 方案选型决定用什么做（第 3 章）→ <strong>Agent 架构</strong>决定怎么和 AI 分工（第 5 章）→ <strong>Token 经济</strong>决定每次协作花多少（本章）。而「算力与模型」则是这条链的物理底座：模型能力决定 AI 能承担多少实现，算力成本决定这种分工是否可持续。</p>
+  <p>如果只让我留一句话：<strong>好的 AI 协作，和好的排程一样，都是在有限预算下做清醒的分配。</strong></p>
+  <div class="pnum">P17</div>
+</section>
+
+<!-- ============ 结语 ============ -->
+<section class="page">
+  <div class="runhead"><span>学业 DDL 管家 · 项目报告</span><span>结语</span></div>
+  <div class="ch-head">
+    <div class="ch-no">—</div>
+    <div>
+      <div class="ch-sub">CLOSING</div>
+      <h2 class="ch">结语与提交物</h2>
+    </div>
+  </div>
+
+  <h3><span class="n">7.1</span>这个原型解决了什么，又没解决什么</h3>
+  <p>它解决了「今晚做什么」：从录入到看到今日计划，只需一次刷新；它也能解释「为什么排在前面」，并把排不下的任务摆到明面上。它没有解决「我会不会真的去做」——那是习惯问题，工具只能降低启动成本。</p>
+  <p>用了一周之后，我自己的变化很具体：周日晚花 10 分钟录入，周一到周四按块执行，复习不再靠考前突击。它也暴露了新的需求，比如「考试周临时插入的复习周」和「多设备同步」，这些会成为下一版的方向。</p>
+
+  <h3><span class="n">7.2</span>如果再做一版</h3>
+  <ul>
+    <li><strong>接入浏览器通知</strong>：到点提醒当前块开始，弥补无推送的短板；</li>
+    <li><strong>工时估计校准</strong>：记录实际耗时，用偏差系数自动修正预估值；</li>
+    <li><strong>多设备同步</strong>：用一份 JSON + 可选的对象存储，保持「本地优先」不变；</li>
+    <li><strong>拖拽调整</strong>：允许手动把某个块拖到别的时间，并反向记录偏好，用于后续排程。</li>
+  </ul>
+
+  <h3><span class="n">7.3</span>提交物清单</h3>
+  <div class="tbl-cap">表 7-1　仓库内容与单独提交物</div>
+  <table>
+    <thead><tr><th style="width:30mm">类别</th><th style="width:52mm">文件</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>代码</td><td>app/index.html · app/assets/app.js · app/assets/styles.css</td><td>原型全部实现，零依赖</td></tr>
+      <tr><td>原型 HTML</td><td>app/index.html</td><td>双击即可运行（含示例数据）</td></tr>
+      <tr><td>报告 PDF</td><td>report/report.pdf</td><td>本文件，六章 18 页</td></tr>
+      <tr><td>汇报 HTML</td><td>slides/index.html</td><td>键盘翻页的 HTML 幻灯片</td></tr>
+      <tr><td>文档</td><td>docs/competitor-analysis.md · docs/design-notes.md</td><td>竞品分析与设计取舍记录</td></tr>
+      <tr><td>说明</td><td>README.md</td><td>运行方式、结构说明、迭代记录</td></tr>
+    </tbody>
+  </table>
+
+  <h3><span class="n">7.4</span>参考</h3>
+  <ol style="font-size:9.4pt;color:#3c4258;line-height:1.85">
+    <li>课程课件：《人工智能导论》第 6–9 讲（Intent、Agent 架构、Token 经济、算力与模型）。</li>
+    <li>MDN Web Docs：Web Storage API、SVG、CSS Grid 相关条目。</li>
+    <li>F. Cirillo，《The Pomodoro Technique》——50 分钟专注块与休息节奏的出处。</li>
+    <li>P. Woźniak 间隔重复思想与 SM-2 算法——复习间隔 1/3/7/15 天的依据。</li>
+    <li>J. Sweller，认知负荷理论——为什么要把大任务切成小块。</li>
+  </ol>
+
+  <div class="note" style="margin-top:6mm">
+    <p><b>一句自评。</b>这个项目不算复杂，但它完整走过了「发现痛点 → 定义需求 → 方案对比 → 实现 → 复盘 → 概念提炼」的全过程。对我来说，最大的收获不是写出了一个能用的工具，而是学会了<strong>把一个模糊的不舒服，翻译成一个能被验证的问题</strong>。</p>
+  </div>
+  <div class="pnum">P18</div>
+</section>
+
+</body>
+</html>

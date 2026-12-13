@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StudyPilot · 学业 DDL 管家</title>
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<div class="app" id="app">
+  <aside class="side">
+    <div class="brand">
+      <div class="logo">SP</div>
+      <div>
+        <div class="brand-name">StudyPilot</div>
+        <div class="brand-sub">学业 DDL 管家</div>
+      </div>
+    </div>
+
+    <nav class="nav" id="nav">
+      <a href="#/today" data-view="today"><span class="ico">◉</span>今日驾驶舱</a>
+      <a href="#/tasks" data-view="tasks"><span class="ico">☰</span>任务与课程</a>
+      <a href="#/week"  data-view="week"><span class="ico">▦</span>周计划</a>
+      <a href="#/review" data-view="review"><span class="ico">↻</span>复习队列</a>
+    </nav>
+
+    <div class="side-foot">
+      <div class="term">
+        <div class="term-label">当前学期</div>
+        <div class="term-name" id="termName">2026 秋季学期</div>
+        <div class="term-week" id="termWeek">第 15 周</div>
+      </div>
+      <div class="side-actions">
+        <button class="ghost" id="btnDemo">载入示例</button>
+        <button class="ghost" id="btnExport">导出</button>
+      </div>
+      <div class="hint">数据仅存本机 localStorage</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1 id="viewTitle">今日驾驶舱</h1>
+        <p id="viewSub" class="sub">把课程、作业、复习压进一条时间线</p>
+      </div>
+      <div class="topbar-right">
+        <div class="clock" id="clock"></div>
+        <button class="primary" id="btnAdd">＋ 新建任务</button>
+      </div>
+    </header>
+
+    <section class="view" id="view-today"></section>
+    <section class="view" id="view-tasks" hidden></section>
+    <section class="view" id="view-week" hidden></section>
+    <section class="view" id="view-review" hidden></section>
+  </main>
+</div>
+
+<!-- 新建任务弹窗 -->
+<div class="modal-mask" id="modalMask" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <h2 id="modalTitle">新建任务</h2>
+      <button class="icon-btn" id="btnClose" aria-label="关闭">✕</button>
+    </div>
+    <form class="form" id="taskForm">
+      <label class="field">
+        <span>任务名称</span>
+        <input name="title" required placeholder="例如：数据结构 实验三 报告" autocomplete="off">
+      </label>
+      <div class="row">
+        <label class="field">
+          <span>所属课程</span>
+          <select name="courseId" id="courseSelect"></select>
+        </label>
+        <label class="field">
+          <span>类型</span>
+          <select name="type">
+            <option value="assignment">作业</option>
+            <option value="exam">考试</option>
+            <option value="reading">阅读</option>
+          </select>
+        </label>
+      </div>
+      <div class="row">
+        <label class="field">
+          <span>截止时间</span>
+          <input name="due" type="datetime-local" required>
+        </label>
+        <label class="field">
+          <span>预估工时（小时）</span>
+          <input name="est" type="number" step="0.5" min="0.5" value="2" required>
+        </label>
+      </div>
+      <div class="row">
+        <label class="field">
+          <span>占成绩比重（%）</span>
+          <input name="weight" type="number" min="0" max="100" value="20">
+        </label>
+        <label class="field">
+          <span>难度 1–5</span>
+          <input name="difficulty" type="number" min="1" max="5" value="3">
+        </label>
+      </div>
+      <p class="form-note">DDL 越近、权重越高、难度越大，排程系统会把它排得越靠前。</p>
+      <div class="modal-foot">
+        <button type="button" class="ghost" id="btnCancel">取消</button>
+        <button type="submit" class="primary">加入计划</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="assets/app.js"></script>
+</body>
+</html>

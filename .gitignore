@@ -1,0 +1,12 @@
+﻿# 系统与编辑器
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# 依赖与构建产物（本项目无依赖，仅作占位）
+node_modules/
+dist/
+
+# 本地临时数据
+*.log

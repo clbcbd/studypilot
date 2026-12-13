@@ -1,8 +1,19 @@
-﻿# 学业 DDL 管家 · StudyPilot
+# 学业 DDL 管家 · StudyPilot
 
 > 把课程表、作业截止与复习任务压进同一条时间线，让「今晚先做什么」不再靠临场回忆与焦虑决定。
 
 一个人、三天、零后端的学习排程原型。它不解决「记不住」，它解决「排不开」：给定截止时间、预估工作量与固定课程，自动算出接下来 7 天里每个专注块的用途。
+
+## 🔗 在线预览（免安装，点开即用）
+
+| 内容 | 链接 | 说明 |
+| --- | --- | --- |
+| **原型 Demo** | <https://clbcbd.github.io/studypilot/app/> | 可交互，含示例数据 |
+| **汇报幻灯片** | <https://clbcbd.github.io/studypilot/slides/> | HTML 版 PPT，方向键翻页，`F` 全屏 |
+| **项目报告 PDF** | <https://clbcbd.github.io/studypilot/report/report.pdf> | 六章 18 页，浏览器内直接翻页 |
+| 站点首页 | <https://clbcbd.github.io/studypilot/> | 上面三项的导航入口 |
+
+> 仓库里点 `slides/index.html` 只会看到**源码**，要看放映效果请用上面的幻灯片链接。
 
 ---
 
